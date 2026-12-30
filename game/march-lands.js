@@ -25,7 +25,7 @@ export const LANDS = {
     },
   },
   seogwipo: {
-    id: "seogwipo", name: "서귀포", obj: "서귀포를", city: "서귀포시", say: "폭포와 감귤, 한라산의 고장", start: "398,97", goal: "390,96", base: 2, arts: ["lava", "wind", "gul", "fall"], king: "현무암왕", kingSub: "식은 용암에서 일어난 왕", story: "바다에서 올라온 검은 돌 떼가 서귀포를 덮쳤다.", foes: ["lump", "newt", "urchin", "harubang"], shot: "spine", trick: "lava", captain: "돌하르방 장수", soft: 0.74, gate: "백록담", to: "백록담으로", at: "백록담에서 현무암왕이 기다린다",
+    id: "seogwipo", name: "서귀포", obj: "서귀포를", city: "서귀포시", say: "폭포와 감귤, 한라산의 고장", start: "398,97", goal: "390,96", base: 2, arts: ["lava", "wind", "gul", "fall"], king: "현무암왕", kingSub: "식은 용암에서 일어난 왕", story: "바다에서 올라온 검은 돌 떼가 서귀포를 덮쳤다.", foes: ["lump", "newt", "urchin", "harubang"], shot: "spine", trick: "lava", captain: "돌하르방 장수", soft: 0.92, gate: "백록담", to: "백록담으로", at: "백록담에서 현무암왕이 기다린다",
     places: {
       "399,98": { id: "jeongbang", clue: "절벽에서 바다로 물 떨어지는 소리가 난다", power: "rail", name: "정방폭포", tag: "명승", say: "높이 23미터. 절벽에서 쏟아진 물이 바로 바다로 떨어지는 폭포다.", gift: "칸을 더 빨리 되찾습니다" },
       "397,100": { id: "gamgyul", clue: "새콤한 감귤 냄새가 난다", power: "berry", name: "서귀포 감귤", short: "감귤", tag: "특산물", say: "1911년 서귀포에 처음 만든 온주밀감 밭이 제주 감귤 농사의 시작으로 꼽힌다.", gift: "체력이 가득 차고 더 튼튼해집니다" },
@@ -48,12 +48,6 @@ export const ARTS = {
   fall: { name: "폭포 물벼락", say: "물기둥이 둘레로 쏟아져 적을 밀쳐 냅니다", cd: 5, evo: [] },
 };
 // two of them together: [name, what it says, what happens, from, to]. hold: hits of `from` freeze; double: whoever `from` hit is hurt twice by `to`; echo: `to` goes off with `from`; big: `to` grows
-export const PAIRS = {
-  "horse+star": ["천마 별길", "천마가 달릴 때 별똥별이 함께 떨어집니다", "echo", "horse", "star"], "jade+star": ["별빛 곡옥", "별똥별에 맞은 적이 얼어붙습니다", "hold", "star"], "horse+jade": ["황금 안장", "곡옥에 맞은 적은 천마에게 두 배로 다칩니다", "double", "jade", "horse"],
-  "pagoda+star": ["별 헤는 탑", "돌탑에 맞은 적은 별똥별에 두 배로 다칩니다", "double", "pagoda", "star"], "horse+pagoda": ["탑돌이 천마", "천마가 훨씬 커집니다", "big", "pagoda", "horse"], "jade+pagoda": ["금탑", "돌탑이 솟을 때 곡옥이 함께 돕니다", "echo", "pagoda", "jade"],
-  "lava+wind": ["불회오리", "용암에 덴 적은 회오리에 두 배로 다칩니다", "double", "lava", "wind"], "gul+wind": ["귤바람", "회오리가 일 때 감귤이 함께 튑니다", "echo", "wind", "gul"], "gul+lava": ["구운 감귤", "용암에 덴 적은 감귤에 두 배로 다칩니다", "double", "lava", "gul"],
-  "fall+lava": ["식은 용암", "폭포에 맞은 적이 굳어 버립니다", "hold", "fall"], "fall+wind": ["물회오리", "회오리가 훨씬 커집니다", "big", "fall", "wind"], "fall+gul": ["장마", "폭포가 쏟아질 때 감귤이 함께 튑니다", "echo", "fall", "gul"],
-};
 export const MOBS = { // a word on each the first time it comes
   fish: ["돌물고기", "떼로 몰려온다"], boar: ["멧돼지", "붉은 줄이 보이면 옆으로 피하세요"], toad: ["독두꺼비", "멀리서 독침을 뱉는다"], crab: ["돌가재", "껍질이 단단하다"],
   guard: ["얼굴 기와", "느리지만 단단하다"], imp: ["외뿔도깨비", "뛰어올라 내려찍는다"], archer: ["흙병사", "멀리서 활을 쏜다"], lion: ["돌사자", "껍질이 단단하고 뛰어든다"],

@@ -1,7 +1,7 @@
 // 고장 되찾기: the swordsman walks freely over the real map of one region (march-lands.js); a hex he stands on and fights in becomes ours, but a crowd that leans on our ground long enough takes it back. Rules only, no drawing (tools/sim_march.mjs plays them too).
 // Everything that fights is placed on the screen; g.cam is where the screen's corner is on the map, and a taken hex moves it.
 // The fish turned to stone are from the tale of 만어사 in 밀양; the fight, the arts and their numbers are made up.
-import { LANDS, ARTS, PAIRS } from "./march-lands.js?v=6";
+import { LANDS, ARTS } from "./march-lands.js?v=7"; import { MOVES, SLOTS, SOUL } from "./march-arms.js?v=7"; export { MOVES, SLOTS, SOUL };
 export const W = 540, H = 960, TOP = 170, HERO = { x: 270, y: 600 }, MAX = 620;
 export const KIND = { // each 고장 has four of its own (LANDS[…].foes): the swarm, a quick one, one that hurts from afar, a hard one. do: what it can do besides biting
   fish: { r: 13, hp: 10, v: 62, bite: 0.21, pay: 1 }, guard: { r: 13, hp: 12, v: 52, bite: 0.23, pay: 1 }, lump: { r: 13, hp: 9, v: 70, bite: 0.19, pay: 1 },
@@ -17,31 +17,18 @@ export const ART = {
 };
 ART.bell = { name: "돌종 울림", say: "종소리가 퍼지며 둘레의 적을 밀쳐 냅니다", cd: 4, evo: [] };
 Object.assign(ART, ARTS);
-export const OWN = { // the art that comes with each weapon; g.arts.own, whichever is carried
-  fist: { name: "백보신권", say: "커다란 주먹 기운이 날아가 터집니다", cd: 3, evo: [["연환권", "주먹 여덟 개가 잇달아 날아갑니다"], ["금강권", "산만 한 주먹 하나가 모두 밀어 버립니다"]] },
-  glaive: { name: "회오리 참", say: "몸을 돌리며 둘레를 거듭 벱니다", cd: 4.6, evo: [["큰 회오리 참", "훨씬 넓게, 더 오래 돕니다"], ["던지는 월도", "월도 세 자루가 날아갔다 돌아옵니다"]] },
-  sword: { name: "어검술", say: "칼 세 자루가 스스로 적을 찾아다닙니다", cd: 4.4, evo: [["검무", "칼 일곱 자루가 함께 춤춥니다"], ["천검", "하늘에서 거대한 칼이 떨어집니다"]] },
-  spear: { name: "땅창", say: "땅에서 창이 줄지어 솟습니다", cd: 3.4, evo: [["창숲", "세 갈래로 솟아오릅니다"], ["용창", "용 같은 창 하나가 끝까지 꿰뚫습니다"]] },
-  axe: { name: "지진", say: "땅을 내리쳐 둘레를 뒤흔듭니다. 맞은 적은 넋을 잃습니다", cd: 4.8, evo: [["세 번 울림", "점점 넓게 세 번 흔들립니다"], ["하늘 도끼", "거대한 도끼가 떨어집니다"]] },
-  bow: { name: "화살비", say: "적이 몰린 곳에 화살이 쏟아집니다", cd: 4, evo: [["불화살비", "떨어진 자리가 불타오릅니다"], ["관통시", "굵은 빛 화살 세 대가 모두 꿰뚫습니다"]] },
-  knife: { name: "만천화우", say: "비도가 소용돌이치며 사방으로 퍼집니다", cd: 3.8, evo: [["나비 비도", "나갔던 비도가 되돌아옵니다"], ["폭혈비", "끝까지 날아간 비도가 터집니다"]] },
-};
-export const setArm = (arm) => { ART.own = OWN[arm] || OWN.sword; }; setArm("sword");
-export const PAIR = { ...PAIRS, // two arts are taken along, and each pair does something of its own
-  "ice+wave": ["서릿물결", "물결에 맞은 적이 모두 얼어붙습니다"], "bolt+ice": ["얼음 벼락", "언 적에게 벼락이 떨어지면 산산이 터집니다"], "bolt+wave": ["감전 물결", "물에 젖은 적은 벼락에 두 배로 다칩니다"],
-  "bell+ice": ["얼음 종", "종소리가 닿은 적이 얼어붙습니다"], "bell+wave": ["밀물 종", "종소리가 훨씬 멀리 퍼지고 세게 밀어냅니다"], "bell+bolt": ["천둥 종", "종이 울릴 때마다 벼락이 함께 떨어집니다"],
-}, pairOf = (l) => [...l].sort().join("+");
+export const setArm = (arm) => SLOTS.forEach((k, i) => { ART[k] = (MOVES[arm] || MOVES.sword)[i]; }); setArm("sword"); // the slots keep their level when the weapon is changed
 export const STAT = { // what coins raise besides the arts
   sword: { name: "공격력", say: "무기가 크게 세지고 무공도 세집니다" }, speed: { name: "속도", say: "더 빨리 걷고 더 자주 벱니다" }, body: { name: "체력", say: "최대 체력이 늘어납니다" },
 };
 export const ARMS = { // one is carried, and each fights in its own way; from 공격력 TURN on, every so many blows is a great one. hard: how much of its force gets through a hard shell; foot: how fast he walks with it
-  fist: { name: "권", full: "권법", say: "아주 짧고 아주 빠르다. 쉬지 않고 때릴수록 점점 세지고 발도 빠르다", great: "여덟 번째마다 장풍이 앞을 밀어 버린다", cd: 0.17, each: 8, foot: 1.12, hard: 0.7, near: 130 },
-  glaive: { name: "도", full: "월도", say: "둘레를 한꺼번에 베고 밀쳐 낸다. 벤 만큼 체력이 조금 돌아온다", great: "세 번째마다 두 배로 넓게 벤다", cd: 0.8, each: 3, near: 230 },
-  sword: { name: "검", full: "환도", say: "날아오는 화살과 침을 베어 없앤다. 많이 벨수록 무공이 빨리 돌아온다", great: "네 번째마다 큰 검기가 멀리 날아간다", cd: 0.33, each: 4, near: 360 },
-  spear: { name: "창", full: "장창", say: "한 줄로 길게 꿰뚫는다. 단단한 껍질에도 잘 박힌다", great: "네 번째마다 창을 돌려 둘레를 쓸어 낸다", cd: 0.4, each: 4, hard: 0.9, near: 340 },
-  axe: { name: "도끼", full: "큰도끼", say: "가장 느리고 가장 아프다. 껍질을 부수고 맞은 적은 잠시 넋을 잃는다", great: "세 번째마다 땅이 앞으로 길게 갈라진다", cd: 1.05, each: 3, foot: 0.93, hard: 1, near: 220 },
-  bow: { name: "활", full: "각궁", say: "멀리서 줄줄이 꿰뚫는다. 단단한 적과 보스에게 세 배로 아프다", great: "네 번째마다 화살 일곱 대가 부채꼴로 나간다", cd: 0.42, each: 4, hard: 1, near: 560 },
-  knife: { name: "비도", full: "던지는 칼", say: "저절로 적을 찾아가 세 번 튕긴다. 공격력이 오르면 자루가 늘어난다", great: "다섯 번째마다 사방으로 열두 자루를 던진다", cd: 0.36, each: 5, foot: 1.06, near: 420 },
+  fist: { name: "권", move: "태조권", full: "권법", say: "아주 짧고 아주 빠르다. 쉬지 않고 때릴수록 점점 세지고 발도 빠르다", great: "여덟 번째마다 장풍이 앞을 밀어 버린다", cd: 0.17, each: 8, foot: 1.12, hard: 0.7, near: 130 },
+  glaive: { name: "도", move: "삼재도법", full: "대도", say: "둘레를 한꺼번에 베고 밀쳐 낸다. 벤 만큼 체력이 조금 돌아온다", great: "세 번째마다 두 배로 넓게 벤다", cd: 0.8, each: 3, near: 230 },
+  sword: { name: "검", move: "삼재검법", full: "환도", say: "날아오는 화살과 침을 베어 없앤다. 많이 벨수록 무공이 빨리 돌아온다", great: "네 번째마다 큰 검기가 멀리 날아간다", cd: 0.33, each: 4, near: 360 },
+  spear: { name: "창", move: "육합창법", full: "장창", say: "한 줄로 길게 꿰뚫는다. 단단한 껍질에도 잘 박힌다", great: "네 번째마다 창을 돌려 둘레를 쓸어 낸다", cd: 0.4, each: 4, hard: 0.9, near: 340 },
+  axe: { name: "도끼", move: "벽력부법", full: "큰도끼", say: "가장 느리고 가장 아프다. 껍질을 부수고 맞은 적은 잠시 넋을 잃는다", great: "세 번째마다 땅이 앞으로 길게 갈라진다", cd: 1.05, each: 3, foot: 0.93, hard: 1, near: 220 },
+  bow: { name: "활", move: "국궁 사법", full: "각궁", say: "멀리서 줄줄이 꿰뚫는다. 단단한 적과 보스에게 세 배로 아프다", great: "네 번째마다 화살 일곱 대가 부채꼴로 나간다", cd: 0.42, each: 4, hard: 1, near: 560 },
+  knife: { name: "비도", move: "유엽비도", full: "던지는 칼", say: "저절로 적을 찾아가 세 번 튕긴다. 공격력이 오르면 자루가 늘어난다", great: "다섯 번째마다 사방으로 열두 자루를 던진다", cd: 0.36, each: 5, foot: 1.06, near: 420 },
 };
 export const TOP_LV = 30, TURN = 5; // an art changes its shape at level TURN
 export const levelOf = (own, k) => own[k] || (STAT[k] ? 0 : 1), price = (own, k) => Math.round(HARD.price * HARD.dear ** (levelOf(own, k) - (STAT[k] ? 0 : 1)));
@@ -80,7 +67,7 @@ function pushed(g) { // out of strength: carried back to our own ground, twice; 
   if (--g.lives <= 0) { g.hp = 0; g.over = "lose"; g.ev.push({ t: "lose" }); return; }
   g.hp = g.top * 0.85; g.safe = 3; g.siege.clear(); g.idle = 0; g.fill.delete(g.on); if (!g.mine.size) claim(g, START); for (const e of g.foes) if (e.k !== "rock") e.up = Math.max(e.up, 230); const k = [...g.mine].reduce((a, b) => { const d = (q) => { const c = g.map.get(q); return (c.x - g.cam.x - HERO.x) ** 2 + (c.y + 60 - g.cam.y - HERO.y) ** 2; }; return d(b) < d(a) ? b : a; }), c = g.map.get(k); g.back = { x: c.x, y: c.y }; g.ev.push({ t: "pushed" });
 }
-export function guide(g, stops = []) { // where to walk when nobody holds the screen; the simulator walks by it too
+export function guide(g) { // where to walk when nobody holds the screen; the simulator walks by it too
   const hx = HERO.x + g.cam.x, hy = HERO.y + g.cam.y, go = (x, y, near = 8) => { const d = Math.hypot(x - hx, y - hy); return d < near ? null : [(x - hx) / d, (y - hy) / d]; }; g.weak = g.hp < g.top * (g.weak ? 0.75 : 0.35);
   const rock = g.foes.find((e) => e.k === "rock" && Math.hypot(e.x - HERO.x, e.y - HERO.y) < 260); if (rock) { const s = rock.vx * (HERO.y - rock.y) - rock.vy * (HERO.x - rock.x) > 0 ? 1 : -1, v = Math.hypot(rock.vx, rock.vy); return [(-rock.vy / v) * s, (rock.vx / v) * s]; }
   const front = (score) => { let b = null, m = 9e9; for (const k of g.mine) { const c = g.map.get(k); for (const q of next(c.r, c.c)) { const o = g.map.get(q); if (!o || g.mine.has(q) || !open(o)) continue; const v = score(q, o); if (v < m) { m = v; b = o; } } } return b; };
@@ -88,8 +75,11 @@ export function guide(g, stops = []) { // where to walk when nobody holds the sc
   for (const p of g.shots) { const dx = HERO.x - p.x, dy = HERO.y - p.y, d = Math.hypot(dx, dy) + 1, v = Math.hypot(p.vx, p.vy); if (d < 95 && (dx * p.vx + dy * p.vy) / d / v > 0.86) { const s = p.vx * dy - p.vy * dx > 0 ? 1 : -1; return [(-p.vy / v) * s, (p.vx / v) * s]; } }
   if (g.weak && !g.boss) { let b = null, m = 9e9; for (const k of g.mine) { const c = g.map.get(k), d = Math.hypot(c.x - hx, c.y - hy) - (c.r > (g.on ? +g.on.split(",")[0] : 0) ? 60 : 0) + (g.siege.get(k) || 0) * 2; if (d < m) { m = d; b = c; } } if (b) return go(b.x, b.y + 20); }
   if (g.boss) { const b = g.boss, dx = HERO.x - b.x, dy = HERO.y - b.y, d = Math.hypot(dx, dy); return d < 235 ? [dx / d, dy / d] : d > 300 ? [-dx / d, -dy / d] : null; }
-  if (g.on && !g.mine.has(g.on)) { const c = g.map.get(g.on); return go(c.x, c.y, 14); }
-  const stop = stops.find((k) => !g.got.has(k)) || (!g.gate && held(g) >= 8 && sites(g) < HARD.sites && Object.keys(PLACE).filter((k) => k !== GOAL && !g.got.has(k)).sort((a, b) => far(g.on, a) - far(g.on, b))[0]), wide = !stop && !ready(g), to = stop || GOAL, o = front((k, c) => k === GOAL && !ready(g) ? 9e8 : wide ? Math.hypot(c.x - hx, c.y - hy) + far(k, GOAL) * 14 - (PLACE[k] ? 90 : 0) - next(c.r, c.c).filter((n) => g.mine.has(n)).length * 26 : far(k, to) * 100 + Math.hypot(c.x - hx, c.y - hy) * 0.2 - (PLACE[k] ? 30 : 0)); if (o) return go(o.x, o.y); const c = g.map.get(START); return go(c.x, c.y);
+  if (g.on && !g.mine.has(g.on) && !(g.on === GOAL && !ready(g)) && open(g.map.get(g.on)) && !(g.lost > 12 && g.got.has(g.on) && !PLACE[g.on])) { const c = g.map.get(g.on); return go(c.x, c.y, 14); }
+  // where to: the pin, then enough places, then enough ground, then the king's gate. He holds on to a goal until it is his
+  const left = Object.keys(PLACE).filter((k) => k !== GOAL && !g.got.has(k)), at = (k) => Math.hypot(g.map.get(k).x - hx, g.map.get(k).y - hy), sort = (l) => l.sort((a, b) => at(a) - at(b))[0];
+  if (g.pin) g.target = g.pin; else if (ready(g)) g.target = GOAL; else if (sites(g) < HARD.sites && left.length) { if (!left.includes(g.target)) g.target = sort(left); } else { g.target = null; const o = front((k, c) => (k === GOAL ? 9e8 : Math.hypot(c.x - hx, c.y - hy) - next(c.r, c.c).filter((n) => g.mine.has(n)).length * 26)); if (o) return go(o.x, o.y); }
+  const c = g.map.get(g.target || START); return go(c.x, c.y);
 }
 const home = (c) => c.city === LAND.city || key(c.r, c.c) === GOAL, open = (c) => home(c) && c.r >= parseInt(GOAL) - 1;
 function look(g, k, n) { // the mist lifts from every hex within n of this one
@@ -107,15 +97,15 @@ function guards(g) { // a captain stands on his hex and comes forward when he se
 }
 export const held = (g) => { let n = 0; for (const k of g.mine) if (!g.first.has(k)) n++; return n; }, sites = (g) => Object.keys(PLACE).filter((k) => k !== GOAL && g.got.has(k)).length, ready = (g) => g.gate || held(g) >= HARD.land && sites(g) >= HARD.sites; // the king comes out only when enough ground is held and enough places are found
 
-export function newGame(F, seed = Date.now(), { rank = {}, evo = {}, coins = 0, arts = LAND.arts.slice(0, 2), arm = "sword" } = {}) {
-  arts = ["own", ...arts.filter((k) => k !== "own")]; setArm(arm);
+export function newGame(F, seed = Date.now(), { rank = {}, evo = {}, coins = 0, arts = LAND.arts.slice(0, 1), moves = SLOTS.slice(0, 3), arm = "sword" } = {}) {
+  const soul = arts[0]; arts = [...moves, soul]; setArm(arm);
   let s = seed >>> 0; const rnd = () => ((s = (s + 0x6d2b79f5) | 0), (((Math.imul(s ^ (s >>> 15), 1 | s) + Math.imul(s ^ (s >>> 7), 61 | s)) ^ s) >>> 0) / 4294967296);
-  const g = { rnd, arm: ARMS[arm] ? arm : "sword", blow: 0, t: 0, hp: 100, kills: 0, rage: 0, foes: [], slashes: [], spears: [], waves: [], pools: [], pillars: [], beam: null, boss: null, arts: Object.fromEntries(arts.map((k, i) => [k, { cd: 1.2 + i * 1.5, evo: ART[k].evo.length ? evo[k] ?? -1 : 0, lv: 1 }])), pair: pairOf(arts.slice(1)), rank: { ...rank }, evo: { ...evo }, money: coins, earned: 0, choice: null, ult: 0, over: null, ev: [], due: 0, surge: 14, cut: 0, aim: -Math.PI / 2, best: 0, burst: [], grid: new Map(),
+  const g = { rnd, arm: ARMS[arm] ? arm : "sword", blow: 0, t: 0, hp: 100, kills: 0, rage: 0, foes: [], slashes: [], spears: [], waves: [], pools: [], pillars: [], beam: null, boss: null, arts: Object.fromEntries(arts.map((k, i) => [k, { cd: 1.2 + i * 1.5, evo: ART[k].evo.length ? evo[k] ?? -1 : 0, lv: 1 }])), soul, iron: 0, target: null, rank: { ...rank }, evo: { ...evo }, money: coins, earned: 0, choice: null, ult: 0, over: null, ev: [], due: 0, surge: 14, cut: 0, aim: -Math.PI / 2, best: 0, burst: [], grid: new Map(),
     F, own: new Set(), got: new Set(), siege: new Map(), lost: 0, idle: 0, fill: new Map(), on: START, home: true, safe: 0, back: null, map: new Map(F.cells.map((c) => [key(c.r, c.c), c])), mine: new Set(), path: [], taken: 0, has: {}, sword: 1, quick: 1, top: 100, lives: 3, mercy: 0, turn: 0, seen: new Set(), chests: new Map(), guards: new Map(), shots: [], hits: [], fires: [], met: new Set(), fury: 0, combo: 0, walk: 0, side: 0, found: null, bells: [], things: [], trail: 0 };
   for (const c of F.cells) if (home(c) && c.r >= parseInt(START) && far(key(c.r, c.c), START) <= LAND.base && !PLACE[key(c.r, c.c)]) { claim(g, key(c.r, c.c)); g.got.add(key(c.r, c.c)); } g.first = new Set(g.mine); hide(g); for (const k of g.mine) look(g, k, 1); look(g, START, 2); g.ev.length = 0; fit(g); g.hp = g.top; const h = g.map.get(START); g.cam = { x: h.x - HERO.x, y: h.y - HERO.y };
   for (let i = 0; i < 260; i++) spawn(g, LAND.foes[0], 20 + rnd() * (W - 40), TOP + rnd() * 330); return g;
 }
-export const HARD = { a: 0.09, b: 6.5, full: 290, more: 1.1, bite: 4.6, rest: 5, cut: 0.33, hit: 9, reach: 180, rage: 0.03, boss: 1700, sites: 2, need: 240, more2: 7, land: 15, price: 900, dear: 1.45, near: 150, siege: 75, mend: 3, flow: 0.006, fist: 0.75, axe: 4.4, spear: 1.9, knife: 2, captain: 9, sting: 0.85, mercy: 0.6, gap: 0.3, pole: 1.8, leech: 0.03, dart: 2 }; // (the simulator turns these)
+export const HARD = { a: 0.13, b: 11, full: 290, more: 1.1, bite: 5.4, rest: 5, cut: 0.33, hit: 9, reach: 180, rage: 0.03, boss: 11000, sites: 2, need: 240, more2: 7, land: 15, price: 900, dear: 1.45, near: 150, siege: 75, mend: 3, flow: 0.006, fist: 0.75, axe: 4.4, spear: 1.9, knife: 2, captain: 9, sting: 1.05, mercy: 0.6, gap: 0.3, pole: 1.8, leech: 0.03, dart: 2 }; // (the simulator turns these)
 const grow = (g) => 1 + g.t * HARD.a + (g.t / 60) ** 2 * HARD.b;
 function spawn(g, k, x = 20 + g.rnd() * (W - 40), y = TOP - 40 - (g.sky || 0) + g.rnd() * 30) { if (arguments.length === 2 && g.rnd() < 0.4) { const a = g.rnd() < 0.5 ? -30 : W + 30, b = TOP + g.rnd() * 560; if (!ours(g, a, b)) { x = a; y = b; } } const q = KIND[k], hp = q.hp * grow(g) * (LAND.soft || 1); g.foes.push({ k, x, y, r: q.r, hp, max: hp, v: q.v * (0.85 + g.rnd() * 0.3), ice: 0, hit: 0, up: 0, ph: g.rnd() * 6, cd: 1 + g.rnd() * 3 }); }
 const cellOf = (x, y) => ((y / 50) | 0) * 32 + ((x / 50) | 0);
@@ -125,7 +115,7 @@ function around(g, x, y, r, f) { // everyone touching a circle, the boss too
   const b = g.boss; if (b && !b.dead && (b.x - x) ** 2 + (b.y - y) ** 2 < (r + b.r) ** 2) f(b);
 }
 function hurt(g, e, d, by) {
-  if (e.dead) return; if (e.ice > 0 && by !== "ice") d *= 1.5; const shell = KIND[e.k]?.hard; if (shell && by !== "ult" && by !== "end" && by !== "land") d *= by === "sword" ? Math.max(shell, ARMS[g.arm].hard || 0) : Math.max(shell, 0.6); d *= g.might; const u = PAIRS[g.pair]; if (u && !e.boss) { if (u[3] === by) { if (u[2] === "hold") e.ice = Math.max(e.ice, 0.8); else e.mark = g.t + 3; } else if (u[2] === "double" && u[4] === by && e.mark > g.t) d *= 2; } if (by === "bolt" && e.wet > g.t) d *= 2; if (g.arts[by]) d *= 1 + 0.22 * (g.arts[by].lv - 1); e.hp -= d; if (d > 4) e.hit = 0.09; if (e.boss) g.ev.push({ t: "bossHit", d, by });
+  if (e.dead) return; if (e.ice > 0 && by !== "ice") d *= 1.5; const shell = KIND[e.k]?.hard; if (shell && by !== "ult" && by !== "end" && by !== "land") d *= by === "sword" ? Math.max(shell, ARMS[g.arm].hard || 0) : Math.max(shell, 0.6); d *= g.might; if (g.arts[by]) d *= 1 + 0.22 * (g.arts[by].lv - 1); e.hp -= d; if (d > 4) e.hit = 0.09; if (e.boss) g.ev.push({ t: "bossHit", d, by });
   if (e.hp > 0) return; e.dead = true; g.ev.push({ t: "kill", e, by }); if (e.boss) return win(g);
   g.kills++; g.now++; earn(g, KIND[e.k].pay * (e.elite ? 40 : 1)); if (e.elite) { const q = g.guards.get(e.post); q.up = false; g.ev.push({ t: "captain", e, camp: q.camp }); if (q.camp) { const c = g.map.get(e.post); for (const n of [e.post, ...next(c.r, c.c)]) { const o = g.map.get(n); if (o && open(o) && !PLACE[n] && !g.mine.has(n) && !g.guards.get(n)?.up) take(g, n); } } }
   if (!g.boss && g.on && !g.mine.has(g.on) && !g.guards.get(g.on)?.up) g.fill.set(g.on, (g.fill.get(g.on) || 0) + (Math.hypot(e.x - HERO.x, e.y - HERO.y) < HARD.near ? 1 : 0.35)); g.rage = Math.min(100, g.rage + (KIND[e.k].hard ? 0.15 : HARD.rage)); if (by === "ice" && g.arts.ice.evo === 0) g.burst.push([e.x, e.y]);
@@ -133,8 +123,7 @@ function hurt(g, e, d, by) {
 function win(g) { for (const e of g.foes) if (!e.dead) { e.dead = true; g.kills++; g.ev.push({ t: "kill", e, by: "end" }); } g.foes = []; g.beam = null; g.pools = []; g.waves = []; g.spears = []; g.things = []; g.over = "win"; g.has[PLACE[GOAL].id] = true; g.boss.dead = true; for (const c of g.map.values()) if (home(c)) g.mine.add(key(c.r, c.c)); g.path.push(GOAL); g.ev.push({ t: "win" }); }
 const gap = (e) => (e.x - HERO.x) ** 2 + (e.y - HERO.y) ** 2, some = (g) => { const f = g.foes; if (!f.length) return g.boss; const a = f[(g.rnd() * f.length) | 0], b = f[(g.rnd() * f.length) | 0]; return g.boss && g.rnd() < 0.3 ? g.boss : gap(a) < gap(b) ? a : b; };
 
-const soak = (g, e) => { if (g.pair === "bolt+wave") e.wet = g.t + 3; if (g.pair === "ice+wave" && !e.boss) e.ice = Math.max(e.ice, 0.7); };
-function strike(g, n) {for (let i = 0; i < n; i++) { const e = some(g); if (!e) break; const x = e.x + (e.boss ? g.rnd() * 120 - 60 : 0), y = e.y; let links = 0; const to = []; around(g, x, y, 100, (q) => { const near = (q.x - x) ** 2 + (q.y - y) ** 2 < (38 + q.r) ** 2; if (g.pair === "bolt+ice" && q.ice > 0) { g.burst.push([q.x, q.y]); hurt(g, q, 60, "bolt"); } else if (near) hurt(g, q, 34, "bolt"); else if (links < 4) { links++; to.push([q.x, q.y]); hurt(g, q, 20, "bolt"); } }); g.ev.push({ t: "bolt", x, y, to, wait: i * 0.045 }); } }
+function strike(g, n) {for (let i = 0; i < n; i++) { const e = some(g); if (!e) break; const x = e.x + (e.boss ? g.rnd() * 120 - 60 : 0), y = e.y; let links = 0; const to = []; around(g, x, y, 100, (q) => { const near = (q.x - x) ** 2 + (q.y - y) ** 2 < (38 + q.r) ** 2; if (near) hurt(g, q, 34, "bolt"); else if (links < 4) { links++; to.push([q.x, q.y]); hurt(g, q, 20, "bolt"); } }); g.ev.push({ t: "bolt", x, y, to, wait: i * 0.045 }); } }
 const CAST = {
   ice(g, evo) {
     if (evo === 1) { for (let i = 0; i < 4; i++) { const e = some(g); if (e) g.pillars.push({ x: Math.max(50, Math.min(W - 50, e.x)), y: e.y, t: 0.3 + i * 0.13 }); } g.ev.push({ t: "cast", k: "ice" }); return; }
@@ -149,41 +138,37 @@ const CAST = {
     g.ev.push({ t: "cast", k: "bolt" });
   },
 };
-CAST.bell = (g) => { if (g.pair === "bell+bolt") strike(g, 4 + Math.min(6, g.arts.bell.lv)); g.bells.push({ x: HERO.x, y: HERO.y, r: 30, hits: new Set() }); g.ev.push({ t: "cast", k: "bell" }); };
+CAST.bell = (g) => { g.bells.push({ x: HERO.x, y: HERO.y, r: 30, hits: new Set() }); g.ev.push({ t: "cast", k: "bell" }); };
 // one thing over the field: it may wait (a mark shows where), circle him, wander, bounce or come back; it hurts whoever it touches, and may burst at the end
-const thing = (g, k, o) => { const big = PAIRS[g.pair]?.[2] === "big" && PAIRS[g.pair][4] === k ? 1.45 : 1; g.things.push({ k, x: HERO.x, y: HERO.y, vx: 0, vy: 0, t: 1, age: 0, wait: 0, every: 9, push: 0, d: 10, seen: new Map(), ...o, r: (o.r || 30) * big }); }, power = (g, k) => Math.min(6, g.arts[k]?.lv || 1);
+const thing = (g, k, o) => { const big = o.s && g.soul === "wind" ? 1.22 : 1; g.things.push({ k, x: HERO.x, y: HERO.y, vx: 0, vy: 0, t: 1, age: 0, wait: 0, every: 9, push: 0, d: 10, seen: new Map(), ...o, r: (o.r || 30) * big, ...(o.burst ? { burst: o.burst * big } : {}) }); }, power = (g, k) => Math.min(6, g.arts[k]?.lv || 1);
 const spot = (g) => { const e = some(g); return e ? { x: Math.max(30, Math.min(W - 30, e.x)), y: e.y } : { x: HERO.x + (g.rnd() - 0.5) * 300, y: HERO.y - 200 }; }, way = (a, v) => ({ vx: Math.cos(a) * v, vy: Math.sin(a) * v });
 Object.assign(CAST, { // few: how many, when a pair calls it along
-  star(g, evo, few) { if (evo === 1) thing(g, "star", { ...spot(g), wait: 0.6, burst: 185, bd: 150, t: 0, r: 185 }); else for (let i = 0; i < (few || (3 + power(g, "star")) * (evo === 0 ? 2 : 1)); i++) thing(g, "star", { ...spot(g), wait: 0.3 + i * 0.07, burst: 66, bd: 46, t: 0, r: 66 }); g.ev.push({ t: "cast", k: "star" }); },
+  star(g, evo) { if (evo === 1) thing(g, "star", { ...spot(g), wait: 0.6, burst: 185, bd: 150, t: 0, r: 185 }); else for (let i = 0; i < (3 + power(g, "star")) * (evo === 0 ? 2 : 1); i++) thing(g, "star", { ...spot(g), wait: 0.3 + i * 0.07, burst: 66, bd: 46, t: 0, r: 66 }); g.ev.push({ t: "cast", k: "star" }); },
   horse(g, evo) { for (const q of evo === 0 ? [-0.45, 0, 0.45] : [0]) thing(g, "horse", { ...way(g.aim + q, 430), r: evo === 1 ? 62 : 44, t: evo === 1 ? 2.4 : 1.4, turn: evo === 1 ? 1.2 : 0, d: 50 + 6 * power(g, "horse"), push: 46 }); g.ev.push({ t: "cast", k: "horse" }); },
   jade(g, evo) { const n = 3 + (power(g, "jade") >> 1); for (let j = 0; j < (evo === 0 ? 2 : 1); j++) for (let i = 0; i < n + j * 2; i++) thing(g, "jade", { a: (i / (n + j * 2)) * Math.PI * 2, R: j ? 158 : 96, w: j ? -3.1 : 4.2, r: 25, t: 3.8, every: 0.3, d: 20, push: 9, fly: evo === 1 }); g.ev.push({ t: "cast", k: "jade" }); },
   pagoda(g) { for (let i = 0; i < 1 + power(g, "pagoda") / 3; i++) thing(g, "pagoda", { ...spot(g), wait: 0.45 + i * 0.15, burst: 92, bd: 85, r: 112, t: 2.6, every: 0.5, d: 15, push: 18 }); g.ev.push({ t: "cast", k: "pagoda" }); },
   lava(g, evo) { if (evo === 1) { g.trail = 3.4; } for (let i = 0; i < 2 + (power(g, "lava") >> 1); i++) thing(g, "lava", { ...spot(g), wait: evo === 0 ? 0.4 + i * 0.12 : 0.15, burst: evo === 0 ? 82 : 0, bd: 70, r: 72, t: 3.4, every: 0.35, d: 17 }); g.ev.push({ t: "cast", k: "lava" }); },
   wind(g, evo) { for (let i = 0; i < (evo === 0 ? 3 : 1); i++) thing(g, "wind", { ...way(g.aim + (i - 1) * (evo === 0 ? 1.1 : 0), evo === 1 ? 95 : 140), roam: 1, r: evo === 1 ? 118 : 66, t: evo === 1 ? 6 : 4.4, every: 0.25, d: (evo === 1 ? 17 : 13) + power(g, "wind"), push: 24 }); g.ev.push({ t: "cast", k: "wind" }); },
-  gul(g, evo, few) { if (evo === 1 && !few) thing(g, "gul", { ...way(g.aim, 270), r: 70, t: 2.6, every: 0.5, d: 48, push: 60, roll: 1 }); else for (let i = 0; i < (few || 2 + (power(g, "gul") >> 1)); i++) thing(g, "gul", { ...way(g.aim + (i - 1) * 0.5, 430), r: 21, t: 3, every: 0.15, d: 36, push: 20, jump: 8 + power(g, "gul"), split: evo === 0 }); g.ev.push({ t: "cast", k: "gul" }); },
+  gul(g, evo) { if (evo === 1) thing(g, "gul", { ...way(g.aim, 270), r: 70, t: 2.6, every: 0.5, d: 48, push: 60, roll: 1 }); else for (let i = 0; i < 2 + (power(g, "gul") >> 1); i++) thing(g, "gul", { ...way(g.aim + (i - 1) * 0.5, 430), r: 21, t: 3, every: 0.15, d: 36, push: 20, jump: 8 + power(g, "gul"), split: evo === 0 }); g.ev.push({ t: "cast", k: "gul" }); },
   fall(g) { const n = 6 + (power(g, "fall") >> 1); for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; thing(g, "fall", { x: HERO.x + Math.cos(a) * 128, y: HERO.y + Math.sin(a) * 118, wait: 0.12 + i * 0.05, burst: 76, bd: 58, bp: 95, r: 76, t: 0 }); } g.ev.push({ t: "cast", k: "fall" }); },
 });
-const line = (g, a, i, gap, o) => thing(g, "own", { x: HERO.x + Math.cos(a) * i * gap, y: HERO.y + Math.sin(a) * i * gap * 0.92, ...o });
-const MINE = { // the arts of the weapons
-  fist(g, evo, n) { if (evo === 0) for (let i = 0; i < 6 + (n >> 1); i++) { const a = g.aim + (g.rnd() - 0.5) * 0.8; thing(g, "own", { s: "fist", ...way(a, 560), wait: 0.01 + i * 0.09, r: 38, t: 0.75, d: 30, push: 40, end: 62, bd: 26 }); } else thing(g, "own", { s: "fist", ...way(g.aim, evo === 1 ? 400 : 540), r: evo === 1 ? 105 : 52, t: evo === 1 ? 1.4 : 0.85, d: evo === 1 ? 95 : 42, push: 90, end: evo === 1 ? 175 : 105, bd: evo === 1 ? 110 : 60 }); },
-  glaive(g, evo) { if (evo === 1) for (const q of [-0.5, 0, 0.5]) thing(g, "own", { s: "wheel", ...way(g.aim + q, 440), turn: 0.75, r: 66, t: 1.5, every: 0.16, d: 22, push: 14 }); else thing(g, "own", { s: "spin", a: 0, w: 0, R: 0, r: evo === 0 ? 225 : 160, t: evo === 0 ? 2.4 : 1.6, every: 0.22, d: 17, push: 16 }); },
-  sword(g, evo, n) { if (evo === 1) thing(g, "own", { s: "giant", ...spot(g), wait: 0.6, burst: 180, bd: 190, r: 180, t: 0 }); else for (let i = 0; i < (evo === 0 ? 7 : 3); i++) thing(g, "own", { s: "sword", ...way(g.aim + (i - 1) * 0.7, 560), v: 560, r: 24, t: 3.2, every: 0.15, d: 32, push: 6, jump: 8 + n * 2 }); },
-  spear(g, evo, n) { if (evo === 1) thing(g, "own", { s: "dragon", ...way(g.aim, 820), r: 74, t: 1, d: 135, push: 60 }); else for (const q of evo === 0 ? [-0.5, 0, 0.5] : [0]) for (let i = 1; i <= 4 + (n >> 1); i++) line(g, g.aim + q, i, 78, { s: "stab", wait: 0.1 + i * 0.07, burst: 62, bd: 56, bp: 30, r: 62, t: 0.3, d: 0 }); },
-  axe(g, evo) { if (evo === 1) thing(g, "own", { s: "axe", ...spot(g), wait: 0.6, burst: 195, bd: 180, daze: 1.6, r: 195, t: 0 }); else for (let i = 0; i < (evo === 0 ? 3 : 1); i++) thing(g, "own", { s: "quake", wait: 0.2 + i * 0.45, burst: 185 + i * 55, bd: 62, daze: 1.3, r: 185 + i * 55, t: 0 }); },
-  bow(g, evo, n) { if (evo === 1) for (const q of [-0.16, 0, 0.16]) thing(g, "own", { s: "ray", ...way(g.aim + q, 980), r: 34, t: 0.8, d: 95, push: 12 }); else { const c = spot(g); for (let i = 0; i < 9 + n; i++) { const a = g.rnd() * 6.3, m = 135 * Math.sqrt(g.rnd()); thing(g, "own", { s: "rain", x: c.x + Math.cos(a) * m, y: c.y + Math.sin(a) * m * 0.8, wait: 0.3 + i * 0.05, burst: 46, bd: 36, r: 40, t: evo === 0 ? 2 : 0, every: 0.4, d: 9 }); } } },
-  knife(g, evo, n) { const m = 14 + n; for (let i = 0; i < m; i++) thing(g, "own", { s: "knife", ...way(g.aim + i * 0.55, 470), wait: 0.01 + i * 0.03, r: 16, t: evo === 0 ? 1.5 : 0.85, turn: evo === 0 ? 0.75 : 0, d: 27, push: 8, ...(evo === 1 ? { end: 56, bd: 32 } : {}) }); },
-};
-CAST.own = (g, evo) => { MINE[g.arm](g, evo, power(g, "own")); g.ev.push({ t: "cast", k: "own" }); };
+for (const k of SLOTS) CAST[k] = (g, evo) => { ART[k].cast(k, evo, power(g, k), { x: HERO.x, y: HERO.y, aim: g.aim, rnd: g.rnd, way, spot: () => spot(g), put: (n, o) => thing(g, n, o), tough: () => { const e = g.boss || g.foes.reduce((a, b) => (b.hp > (a?.hp || 0) && gap(b) < 420 ** 2 ? b : a), null); return e ? { x: e.x, y: e.y } : spot(g); } }); g.ev.push({ t: "cast", k }); };
+function touch(g, e, d, k) { // a blow of one of the weapon's arts, coloured by the art of the 고장
+  const q = g.soul, hit = g.rnd(), soft = !e.boss; if (q === "star" && hit < 0.12) d *= 3; if (q === "pagoda" && (e.boss || KIND[e.k].hard)) d *= 1.6; if (q === "lava") d *= 1.25; if (q === "horse") for (const a in g.arts) g.arts[a].cd -= 0.006; if (q === "jade") g.hp = Math.min(g.top, g.hp + 0.05); if (q === "gul" && hit < 0.06) earn(g, 1);
+  if (soft) { if (q === "ice" && hit < 0.16) e.ice = Math.max(e.ice, 0.9); if (q === "bell" && hit < 0.16) e.daze = Math.max(e.daze || 0, 0.8); if (q === "wave") e.up = Math.max(e.up, 44); if (q === "fall" && hit < 0.3) e.daze = Math.max(e.daze || 0, 0.35); } if (q === "bolt" && hit < 0.1 && g.t > (g.crack || 0)) { g.crack = g.t + 0.3; strike(g, 1); } hurt(g, e, d, k);
+}
 function things(g, dt) {
   const up = (e, n) => { if (!e.boss) e.up = Math.max(e.up, n); }, grown = 1 + g.t * 0.008; if (g.trail > 0) { const was = Math.floor(g.trail / 0.2); g.trail -= dt; if (Math.floor(g.trail / 0.2) !== was) thing(g, "lava", { r: 54, t: 2.8, every: 0.35, d: 17 }); }
   for (const p of [...g.things]) {
     if (p.s && p.wait > 0 && !p.burst) { p.x = HERO.x; p.y = HERO.y; }
-    if (p.wait > 0) { p.wait -= dt; if (p.wait > 0) continue; if (p.burst) { around(g, p.x, p.y, p.burst, (e) => { up(e, p.bp || 26); hurt(g, e, p.bd * grown * (e.boss ? 2 : 1), p.k); if (p.daze && !e.boss) e.daze = p.daze; }); g.ev.push({ t: "land", s: p.s, k: p.k, x: p.x, y: p.y, r: p.burst }); } }
+    if (p.wait > 0) { p.wait -= dt; if (p.wait > 0) continue; if (p.burst) { around(g, p.x, p.y, p.burst, (e) => { up(e, p.bp || 26); (p.s ? touch : hurt)(g, e, p.bd * grown * (e.boss ? 2 : 1), p.k); if (p.daze && !e.boss) e.daze = p.daze; }); g.ev.push({ t: "land", s: p.s, k: p.k, x: p.x, y: p.y, r: p.burst }); } }
     p.age += dt; p.t -= dt; if (p.a !== undefined) { p.a += p.w * dt; p.x = HERO.x + Math.cos(p.a) * p.R; p.y = HERO.y - 6 + Math.sin(p.a) * p.R * 0.88; } else { if (p.roam) { const q = (g.rnd() - 0.5) * 5 * dt * 3, c = Math.cos(q), s = Math.sin(q); [p.vx, p.vy] = [p.vx * c - p.vy * s, p.vx * s + p.vy * c]; if (p.x < 40) p.vx = Math.abs(p.vx); if (p.x > W - 40) p.vx = -Math.abs(p.vx); if (p.y < 150) p.vy = Math.abs(p.vy); if (p.y > H - 210) p.vy = -Math.abs(p.vy); } p.x += p.vx * dt; p.y += p.vy * dt; }
+    if (p.grow) p.r += p.grow * dt; if (p.rs) p.R += p.rs * dt; if (p.heal) g.hp = Math.min(g.top, g.hp + p.heal * dt); if (p.iron) g.iron = g.t + 0.1; if (p.guard) g.shots = g.shots.filter((q) => { const no = (q.x - p.x) ** 2 + (q.y - p.y) ** 2 < (p.r + 14) ** 2; if (no) g.ev.push({ t: "parry", x: q.x, y: q.y }); return !no; });
     if (p.turn && p.age > p.turn) { p.turn = 0; p.vx *= -1; p.vy *= -1; p.seen.clear(); }
-    let hit = null; if (p.t > 0 && p.d) around(g, p.x, p.y, p.r, (e) => { if ((p.seen.get(e) ?? -9) > p.age - p.every || (p.jump !== undefined && hit)) return; p.seen.set(e, p.age); hit = e; up(e, p.push); hurt(g, e, p.d * grown * (e.boss ? 1.6 : 1), p.k); });
+    let hit = null; if (p.t > 0 && p.d) around(g, p.x, p.y, p.r, (e) => { if ((p.seen.get(e) ?? -9) > p.age - p.every || (p.jump !== undefined && hit)) return; p.seen.set(e, p.age); hit = e; up(e, p.push); (p.s ? touch : hurt)(g, e, p.d * grown * (e.boss ? 1.6 : 1), p.k); });
     if (hit && p.jump !== undefined) { if (--p.jump <= 0) p.t = 0; else { let to = null, m = 260 ** 2; for (let i = 0; i < 14 && g.foes.length; i++) { const e = g.foes[(g.rnd() * g.foes.length) | 0], d = (e.x - p.x) ** 2 + (e.y - p.y) ** 2; if (!e.dead && e !== hit && d < m) { m = d; to = e; } } const a = to ? Math.atan2(to.y - p.y, to.x - p.x) : g.rnd() * 6.3; Object.assign(p, way(a, p.v || 430)); } }
-    if (p.t <= 0 && p.end) { around(g, p.x, p.y, p.end, (e) => { up(e, 40); hurt(g, e, p.bd * grown, p.k); }); g.ev.push({ t: "land", s: p.s, k: p.k, x: p.x, y: p.y, r: p.end }); }
+    if (p.t <= 0 && p.end) { around(g, p.x, p.y, p.end, (e) => { up(e, 40); touch(g, e, p.bd * grown, p.k); }); for (let i = 0; i < (p.fire || 0); i++) thing(g, p.k, { s: "rain", x: p.x + Math.cos(i * 1.26) * 62, y: p.y + Math.sin(i * 1.26) * 48, r: 52, t: 2.6, every: 0.4, d: 11 }); g.ev.push({ t: "land", s: p.s, k: p.k, x: p.x, y: p.y, r: p.end }); }
+    if (p.t <= 0 && p.out) thing(g, p.k, { s: "sword", x: p.x, y: p.y, ...way(p.a, p.out), r: 26, t: 0.8, d: 60, push: 30 });
     if (p.t <= 0) { if (p.fly) thing(g, "jade", { x: p.x, y: p.y, ...way(p.a, 520), r: 25, t: 0.7, d: 44, push: 30 }); if (p.split) for (let i = 0; i < 3; i++) thing(g, "gul", { x: p.x, y: p.y, ...way(g.rnd() * 6.3, 430), r: 14, t: 1.2, every: 0.15, d: 22, jump: 3 }); }
   }
   g.things = g.things.filter((p) => p.wait > 0 || p.t > 0); if (g.things.length > 160) g.things.splice(0, g.things.length - 160);
@@ -209,7 +194,7 @@ function blow(g, great) { // one blow of what he carries
   if (g.arm === "knife") throws(great ? fans(12, Math.PI / 6) : fans(2 + Math.min(4, lv >> 2) + (wide > 1 ? 2 : 0), 0.16), { k: "knife", v: 700, reach: 430, left: 4, d: HARD.knife, push: 8 });
 }
 const sting = (g, d) => { if (g.safe > 0 || g.t < g.mercy) return; g.mercy = g.t + HARD.mercy; // a breath after each blow, so a crowd cannot land ten at once
-  g.hp -= d * HARD.sting * (1 + g.t * 0.004); g.bit = 0.2; g.ev.push({ t: "ouch" }); };
+  g.hp -= (g.iron > g.t ? 0.5 : 1) * d * HARD.sting * (1 + g.t * 0.004); g.bit = 0.2; g.ev.push({ t: "ouch" }); };
 function act(g, e, dt, dx, dy, d) { // what a foe does besides walking; true: it does not walk now
   const q = KIND[e.k]; if (!q.do && !e.elite) return false; e.cd -= dt;
   if (e.fly > 0) { e.fly -= dt; e.x += e.fx * dt; e.y += e.fy * dt; return true; }
@@ -249,8 +234,8 @@ export function step(g, dt, stick) { // stick: which way he is sent, [x, y] no l
     const dx = HERO.x - e.x, dy = HERO.y - e.y, d = Math.hypot(dx, dy) + 0.01; let mx = 0, my = 0; if (KIND[e.k].from) g.many++; e.daze = (e.daze || 0) - dt;
     if (e.elite) { e.up = 0; e.ice = Math.min(e.ice, 0.25); e.daze = Math.min(e.daze, 0.2); const c = g.map.get(e.post); if (Math.hypot(c.x - g.cam.x - e.x, c.y - g.cam.y - e.y) > 230 && !(e.fly > 0)) { const a = c.x - g.cam.x - e.x, b2 = c.y - g.cam.y - e.y, l = Math.hypot(a, b2); e.x += (a / l) * 90 * dt; e.y += (b2 / l) * 90 * dt; } }
     const busy = e.ice <= 0 && e.daze <= 0 && (act(g, e, dt, dx, dy, d) || false); if (e.fly > 0) continue;
-    if (e.up > 0) { const q = Math.min(e.up, 420 * dt); e.up -= q; mx = (-dx / d) * q; my = (-dy / d) * q; } else if (!busy && e.ice <= 0 && e.daze <= 0 && d > e.r + 17) { const v = e.v * dt * (d > 430 ? 3 : d > 300 ? 1.8 : d > 170 ? 1.05 : 0.8); mx = (dx / d) * v; my = (dy / d) * v; e.ph += dt * e.v * 0.25; }
-    if (e.ice <= 0 && d < e.r + 27) { g.press++; if (g.safe <= 0) { g.hp -= KIND[e.k].bite * dt * HARD.bite; g.bit = 0.2; } }
+    if (e.up > 0) { const q = Math.min(e.up, 420 * dt); e.up -= q; mx = (-dx / d) * q; my = (-dy / d) * q; } else if (!busy && e.ice <= 0 && e.daze <= 0 && d > e.r + 17) { const v = e.v * dt * (d > 430 ? 3 : d > 300 ? 1.8 : d > 170 ? 1.05 : 0.8); mx = (dx / d) * v; my = (dy / d) * v; e.ph += Math.min(v * 0.24, dt * 17); }
+    if (e.ice <= 0 && d < e.r + 27) { g.press++; if (g.safe <= 0) { g.hp -= (g.iron > g.t ? 0.5 : 1) * KIND[e.k].bite * dt * HARD.bite; g.bit = 0.2; } }
     const ci = Math.floor(e.x / 50), cj = Math.floor(e.y / 50); for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { const a = g.grid.get(j * 32 + i); if (a) for (const o of a) { if (o === e || o.k === "rock") continue; const ax = e.x - o.x, ay = e.y - o.y, m = (e.r + o.r) * 0.86, d2 = ax * ax + ay * ay; if (d2 < m * m && d2 > 0.01) { const q = Math.sqrt(d2), p = ((m - q) / q) * (o.r / (e.r + o.r)) * 0.5; mx += ax * p; my += ay * p * 0.8; } } }
     // our ground turns them away; whoever is caught on it burns up
     if (ours(g, e.x, e.y)) { e.x += mx; e.y += my; hurt(g, e, 45 * dt * grow(g), "land"); } else if (!ours(g, e.x + mx, e.y + my)) { e.x += mx; e.y += my; } else { if (e.up <= 0) press(g, e.x + mx, e.y + my, dt); if (!ours(g, e.x + mx, e.y)) e.x += mx; else if (!ours(g, e.x, e.y + my)) e.y += my; }
@@ -271,14 +256,14 @@ export function step(g, dt, stick) { // stick: which way he is sent, [x, y] no l
     for (const o of wide ? [-44, -15, 15, 44] : [0]) around(g, s.x + nx * o * s.wide, s.y + ny * o * s.wide, s.k === "thrust" ? 23 : 15 * s.wide, (e) => { if (s.left <= 0 || s.hits.has(e) || hop) return; s.hits.add(e); s.left--; if (s.k === "knife") hop = e; const big = e.boss || e.elite || KIND[e.k].hard; hurt(g, e, edge * s.d * (s.k === "arrow" && big ? 3 : 1) * (e.boss ? 0.6 : 1), "sword"); if (!e.boss) e.up = Math.max(e.up, s.push); if (s.k === "blade") for (const k in g.arts) g.arts[k].cd -= HARD.flow; });
     if (hop && s.left > 0) { let to = null, m = 230 ** 2; for (let i = 0; i < 18 && g.foes.length; i++) { const e = g.foes[(g.rnd() * g.foes.length) | 0], q = (e.x - s.x) ** 2 + (e.y - s.y) ** 2; if (!e.dead && !s.hits.has(e) && q < m) { m = q; to = e; } } if (to) { s.a = Math.atan2(to.y - s.y, to.x - s.x); s.go = Math.min(s.go, s.reach - 230); } else s.left = 0; } }
   g.slashes = g.slashes.filter((s) => s.left > 0 && s.go < s.reach && s.x > -40 && s.x < W + 40);
-  for (const k in g.arts) { const a = g.arts[k]; a.cd -= dt * g.quick; if (a.cd <= 0 && (live || b)) { a.cd = ART[k].cd * 0.95 ** Math.min(12, a.lv - 1) * (a.evo === 1 && k === "bolt" ? 1.5 : 1); CAST[k](g, a.evo); const u = PAIRS[g.pair]; if (u?.[2] === "echo" && u[3] === k) CAST[u[4]](g, g.arts[u[4]]?.evo ?? -1, 2); } }
+  for (const k in g.arts) { const a = g.arts[k]; a.cd -= dt * g.quick; if (a.cd <= 0 && (live || b)) { a.cd = ART[k].cd * 0.95 ** Math.min(12, a.lv - 1) * (a.evo === 1 && k === "bolt" ? 1.5 : 1); CAST[k](g, a.evo); } }
   things(g, dt);
   for (const s of g.spears) { s.x += s.vx * dt; s.y += s.vy * dt; around(g, s.x, s.y, 24, (e) => { if (s.hits.has(e)) return; s.hits.add(e); if (!e.boss) e.ice = 1.7; hurt(g, e, e.boss ? 60 : 19 * (1 + g.t * 0.01), "ice"); }); }
   g.spears = g.spears.filter((s) => s.y > TOP - 60 - (g.sky || 0) && s.y < H + 40 && s.x > -40 && s.x < W + 40);
   for (const p of g.pillars) { p.t -= dt; if (p.t <= 0) { around(g, p.x, p.y, 74, (e) => { if (!e.boss) e.ice = 2.4; hurt(g, e, e.boss ? 130 : 58, "ice"); }); g.ev.push({ t: "pillar", x: p.x, y: p.y }); } } g.pillars = g.pillars.filter((p) => p.t > 0);
-  for (const w of g.waves) { if ((w.wait -= dt) > 0) continue; w.y -= 470 * dt; for (const e of b ? [...g.foes, b] : g.foes) if (!e.dead && !w.hits.has(e) && Math.abs(e.y - w.y) < 24 + (e.boss ? 60 : 0)) { w.hits.add(e); soak(g, e); if (!e.boss) e.up = Math.max(e.up, e.k === "rock" ? 60 : g.arts.wave.evo === 0 ? 42 : 75); hurt(g, e, e.boss ? 170 : 25 * (1 + g.t * 0.006), "wave"); } } g.waves = g.waves.filter((w) => w.y > TOP - 20 - (g.sky || 0));
-  for (const p of g.pools) { p.t -= dt; if (p.t <= 0) { around(g, p.x, p.y, 150, (e) => { if (!e.boss) e.up = Math.max(e.up, 150); }); g.ev.push({ t: "spout", x: p.x, y: p.y }); } around(g, p.x, p.y, 118, (e) => { if (!e.boss) { const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) + 1; e.x += ((dx + dy * 0.9) / d) * 190 * dt; e.y += ((dy - dx * 0.9) / d) * 190 * dt; } soak(g, e); hurt(g, e, (e.boss ? 90 : 62 * (1 + g.t * 0.012)) * dt, "wave"); }); } g.pools = g.pools.filter((p) => p.t > 0);
-  for (const w of g.bells) { w.r += 520 * dt; around(g, w.x, w.y, w.r, (e) => { if (w.hits.has(e)) return; w.hits.add(e); if (!e.boss) { e.up = Math.max(e.up, g.pair === "bell+wave" ? 90 : 34); if (g.pair === "bell+ice") e.ice = 0.8; } hurt(g, e, e.boss ? 150 : 30 * (1 + g.t * 0.012), "bell"); }); } g.bells = g.bells.filter((w) => w.r < (g.pair === "bell+wave" ? 560 : 330 + 15 * Math.min(6, g.arts.bell?.lv || 1)));
+  for (const w of g.waves) { if ((w.wait -= dt) > 0) continue; w.y -= 470 * dt; for (const e of b ? [...g.foes, b] : g.foes) if (!e.dead && !w.hits.has(e) && Math.abs(e.y - w.y) < 24 + (e.boss ? 60 : 0)) { w.hits.add(e); if (!e.boss) e.up = Math.max(e.up, e.k === "rock" ? 60 : g.arts.wave.evo === 0 ? 42 : 75); hurt(g, e, e.boss ? 170 : 25 * (1 + g.t * 0.006), "wave"); } } g.waves = g.waves.filter((w) => w.y > TOP - 20 - (g.sky || 0));
+  for (const p of g.pools) { p.t -= dt; if (p.t <= 0) { around(g, p.x, p.y, 150, (e) => { if (!e.boss) e.up = Math.max(e.up, 150); }); g.ev.push({ t: "spout", x: p.x, y: p.y }); } around(g, p.x, p.y, 118, (e) => { if (!e.boss) { const dx = p.x - e.x, dy = p.y - e.y, d = Math.hypot(dx, dy) + 1; e.x += ((dx + dy * 0.9) / d) * 190 * dt; e.y += ((dy - dx * 0.9) / d) * 190 * dt; } hurt(g, e, (e.boss ? 90 : 62 * (1 + g.t * 0.012)) * dt, "wave"); }); } g.pools = g.pools.filter((p) => p.t > 0);
+  for (const w of g.bells) { w.r += 520 * dt; around(g, w.x, w.y, w.r, (e) => { if (w.hits.has(e)) return; w.hits.add(e); if (!e.boss) { e.up = Math.max(e.up, 34); } hurt(g, e, e.boss ? 150 : 30 * (1 + g.t * 0.012), "bell"); }); } g.bells = g.bells.filter((w) => w.r < (330 + 15 * Math.min(6, g.arts.bell?.lv || 1)));
   if (g.beam) { const q = g.beam; q.t += dt; const a = beamAngle(q), c = Math.cos(a), s = Math.sin(a); for (const e of b ? [...g.foes, b] : g.foes) { const dx = e.x - HERO.x, dy = e.y - HERO.y, l = dx * c + dy * s; if (!e.dead && l > 0 && Math.abs(dx * s - dy * c) < 34 + e.r) hurt(g, e, (e.boss ? 620 : 520) * dt, "bolt"); } if (q.t > 1.15) g.beam = null; }
   for (let n = 0; g.burst.length && n < 70; n++) { const [x, y] = g.burst.shift(); around(g, x, y, 27, (e) => hurt(g, e, e.boss ? 5 : 9 * (1 + g.t * 0.008), "ice")); if (n < 26) g.ev.push({ t: "bloom", x, y }); }
   g.best = Math.max(g.best, g.now); if (g.now >= 12) g.ev.push({ t: "many", n: g.now }); if (g.foes.some((e) => e.dead)) g.foes = g.foes.filter((e) => !e.dead);
