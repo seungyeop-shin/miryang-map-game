@@ -3,7 +3,7 @@
 // power: berry = more health, stones = the fourth art, paddy = health comes back, rail = hexes are won faster, pavilion = three blades of light
 export const LANDS = {
   miryang: {
-    id: "miryang", name: "밀양", obj: "밀양을", city: "밀양시", say: "강과 들, 돌강의 고장", start: "242,214", goal: "233,213", base: 9, arts: ["ice", "wave", "bolt", "bell"], king: "만어왕", kingSub: "돌이 된 물고기들의 왕", story: "돌이 된 물고기 떼가 밀양을 덮쳤다.", foes: ["fish", "boar", "toad", "crab"], shot: "bubble", trick: "burst", captain: "돌가재 장수", gate: "영남루", to: "영남루로", at: "영남루에서 만어왕이 기다린다",
+    id: "miryang", name: "밀양", obj: "밀양을", city: "밀양시", say: "강과 들, 돌강의 고장", start: "242,214", goal: "233,213", base: 9, arts: ["ice", "wave", "bolt", "bell"], king: "만어왕", kingSub: "돌이 된 물고기들의 왕", story: "돌이 된 물고기 떼가 밀양을 덮쳤다.", foes: ["fish", "boar", "toad", "crab"], shot: "bubble", trick: "burst", captain: "돌가재 장수", soft: 0.85, gate: "영남루", to: "영남루로", at: "영남루에서 만어왕이 기다린다",
     places: {
       "240,219": { id: "berry", clue: "달콤한 딸기 냄새가 난다", power: "berry", name: "삼랑진 딸기", tag: "특산물", say: "1943년, 우리나라에서 딸기 농사를 처음 시작한 곳으로 알려져 있다.", gift: "체력이 가득 차고 더 튼튼해집니다" },
       "236,219": { id: "stones", clue: "돌에서 종소리가 난다고 한다", power: "stones", name: "만어산 돌강", tag: "천연기념물", say: "빙하기에 비탈을 흘러내린 바위 무리. 두드리면 종소리가 난다. 물고기 떼가 돌로 변했다는 이야기가 내려온다.", gift: "새 무공 ‘돌종 울림’을 배웁니다" },
@@ -14,7 +14,7 @@ export const LANDS = {
     },
   },
   gyeongju: {
-    id: "gyeongju", name: "경주", obj: "경주를", city: "경주시", say: "별과 천마, 신라의 고장", start: "215,237", goal: "207,238", base: 2, arts: ["star", "horse", "jade", "pagoda"], king: "돌도깨비왕", kingSub: "무덤 밑에서 깨어난 왕", story: "땅속에서 깨어난 돌도깨비 떼가 경주를 덮쳤다.", foes: ["guard", "imp", "archer", "lion"], shot: "flame", trick: "club", captain: "돌사자 장수", soft: 0.68, land: 12, gate: "첨성대", to: "첨성대로", at: "첨성대에서 돌도깨비왕이 기다린다",
+    id: "gyeongju", name: "경주", obj: "경주를", city: "경주시", say: "별과 천마, 신라의 고장", start: "215,237", goal: "207,238", base: 2, arts: ["star", "horse", "jade", "pagoda"], king: "돌도깨비왕", kingSub: "무덤 밑에서 깨어난 왕", story: "땅속에서 깨어난 돌도깨비 떼가 경주를 덮쳤다.", foes: ["guard", "imp", "archer", "lion"], shot: "flame", trick: "club", captain: "돌사자 장수", soft: 0.47, land: 12, gate: "첨성대", to: "첨성대로", at: "첨성대에서 돌도깨비왕이 기다린다",
     places: {
       "211,238": { id: "yongjang", clue: "바위산 위에 탑이 서 있다고 한다", power: "paddy", name: "남산 용장사지", tag: "보물", say: "바위산 위에 선 삼층석탑. 김시습이 이 절에 머물며 ‘금오신화’를 지었다고 전해진다.", gift: "이제부터 체력이 저절로 돌아옵니다" },
       "209,237": { id: "poseok", clue: "돌 물길에 술잔을 띄웠다고 한다", power: "berry", name: "포석정", tag: "사적", say: "전복 모양으로 돌을 깎아 만든 물길만 남아 있다. 물에 술잔을 띄우고 시를 짓던 자리로 알려져 있다.", gift: "체력이 가득 차고 더 튼튼해집니다" },
@@ -25,7 +25,7 @@ export const LANDS = {
     },
   },
   seogwipo: {
-    id: "seogwipo", name: "서귀포", obj: "서귀포를", city: "서귀포시", say: "폭포와 감귤, 한라산의 고장", start: "398,97", goal: "390,96", base: 2, arts: ["lava", "wind", "gul", "fall"], king: "현무암왕", kingSub: "식은 용암에서 일어난 왕", story: "바다에서 올라온 검은 돌 떼가 서귀포를 덮쳤다.", foes: ["lump", "newt", "urchin", "harubang"], shot: "spine", trick: "lava", captain: "돌하르방 장수", soft: 0.92, gate: "백록담", to: "백록담으로", at: "백록담에서 현무암왕이 기다린다",
+    id: "seogwipo", name: "서귀포", obj: "서귀포를", city: "서귀포시", say: "폭포와 감귤, 한라산의 고장", start: "398,97", goal: "390,96", base: 2, arts: ["lava", "wind", "gul", "fall"], king: "현무암왕", kingSub: "식은 용암에서 일어난 왕", story: "바다에서 올라온 검은 돌 떼가 서귀포를 덮쳤다.", foes: ["lump", "newt", "urchin", "harubang"], shot: "spine", trick: "lava", captain: "돌하르방 장수", soft: 1.05, gate: "백록담", to: "백록담으로", at: "백록담에서 현무암왕이 기다린다",
     places: {
       "399,98": { id: "jeongbang", clue: "절벽에서 바다로 물 떨어지는 소리가 난다", power: "rail", name: "정방폭포", tag: "명승", say: "높이 23미터. 절벽에서 쏟아진 물이 바로 바다로 떨어지는 폭포다.", gift: "칸을 더 빨리 되찾습니다" },
       "397,100": { id: "gamgyul", clue: "새콤한 감귤 냄새가 난다", power: "berry", name: "서귀포 감귤", short: "감귤", tag: "특산물", say: "1911년 서귀포에 처음 만든 온주밀감 밭이 제주 감귤 농사의 시작으로 꼽힌다.", gift: "체력이 가득 차고 더 튼튼해집니다" },

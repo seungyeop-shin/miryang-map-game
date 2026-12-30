@@ -1,5 +1,5 @@
 // The painted sheets (tools/sprites draws them): loading, and putting one picture of a film on the field.
-import { SHEETS } from "./sprite-sheets.js?v=8";
+import { SHEETS } from "./sprite-sheets.js?v=9";
 export const S = {}; const ver = new URL(import.meta.url).search, T = Math.PI * 2;
 export const load = (names) => Promise.all(names.filter((n) => !S[n]).map(async (n) => { const i = new Image(); i.src = new URL(`../assets/sprites/${n}.webp`, import.meta.url).href + ver; await i.decode(); const [w, h, cols] = SHEETS[n]; S[n] = { img: globalThis.createImageBitmap ? await createImageBitmap(i) : i, w, h, cols }; }));
 export const face8 = (a) => (((Math.round((a - Math.PI / 2) / (Math.PI / 4)) % 8) + 8) % 8); // which row looks along this angle
