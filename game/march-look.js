@@ -1,11 +1,12 @@
 // How the arts look on the field and on their buttons, and the signs of 경주 and 서귀포.
-import { S, put, loop, glow, ring, shine, zap, face8 } from "./sprites.js?v=5";
+import { S, put, loop, glow, ring, shine, zap, arc, face8 } from "./sprites.js?v=6";
 const T = Math.PI * 2, INK = "#0a0710"; let x;
 const ink = (c, f, l = 0) => { x.beginPath(); f(); if (l) { x.strokeStyle = INK; x.lineWidth = l; x.lineJoin = x.lineCap = "round"; x.stroke(); } x.fillStyle = c; x.fill(); };
 const line = (c, w, f) => { x.beginPath(); f(); x.strokeStyle = c; x.lineWidth = w; x.lineCap = x.lineJoin = "round"; x.stroke(); };
 const P = (...p) => () => { p.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); }, O = (a, b, r, q = r) => () => { x.moveTo(a + r, b); x.ellipse(a, b, r, q, 0, 0, T); };
-export const HUES = { star: "#ffe27a", horse: "#f4f0ff", jade: "#5fe0a0", pagoda: "#d8c9a8", lava: "#ff7a2a", wind: "#a8f0dc", gul: "#ffa02a", fall: "#7cc8ff", ice: "#a8ecff", wave: "#6fb0ff", bolt: "#ffe680", bell: "#ffb98a", sword: "#9ad0ff", speed: "#ffd84a", body: "#ff7a8a" };
-const BACK = { ice: "#1c5f9c", wave: "#173f9c", bolt: "#6a4a10", bell: "#6b3a22", star: "#2f2a86", horse: "#7a3a5c", jade: "#17664a", pagoda: "#66583f", lava: "#6b1c10", wind: "#1c6a68", gul: "#3a6a2c", fall: "#155a9c", sword: "#2c3f7c", speed: "#7a5a12", body: "#7a1c34" };
+export const HUES = { star: "#ffe27a", horse: "#f4f0ff", jade: "#5fe0a0", pagoda: "#d8c9a8", lava: "#ff7a2a", wind: "#a8f0dc", gul: "#ffa02a", fall: "#7cc8ff", ice: "#a8ecff", wave: "#6fb0ff", bolt: "#ffe680", bell: "#ffb98a", sword: "#9ad0ff", speed: "#ffd84a", body: "#ff7a8a", own: "#8fd0ff" };
+export const TONE = { fist: "#ffb84a", glaive: "#8fd0ff", sword: "#9ad0ff", spear: "#7fb8ff", axe: "#ff9a4a", bow: "#ffd05a", knife: "#a8b8ff" }; export const armed = (a) => { HUES.own = TONE[a]; armed.is = a; };
+const BACK = { ice: "#1c5f9c", wave: "#173f9c", bolt: "#6a4a10", bell: "#6b3a22", star: "#2f2a86", horse: "#7a3a5c", jade: "#17664a", pagoda: "#66583f", lava: "#6b1c10", wind: "#1c6a68", gul: "#3a6a2c", fall: "#155a9c", sword: "#2c3f7c", own: "#5a2c86", speed: "#7a5a12", body: "#7a1c34" };
 const DRAW = { // for the signs
   pagoda() { ink("#8d8272", P([-34, 42], [-34, 34], [34, 34], [34, 42]), 6); for (const [y, w] of [[34, 22], [12, 18], [-8, 14]]) { ink("#d8c9a8", P([-w, y], [-w, y - 12], [w, y - 12], [w, y]), 5.5); ink("#b0a084", P([w * 0.3, y], [w * 0.3, y - 12], [w, y - 12], [w, y])); ink("#efe3c6", P([-w - 11, y - 11], [-w - 3, y - 19], [w + 3, y - 19], [w + 11, y - 11]), 5.5); } ink("#d8c9a8", P([-4, -27], [0, -46], [4, -27]), 5); },
   gul() { ink("#ff9a1f", O(0, 5, 34, 31), 7); ink("#ffc763", O(-11, -7, 12, 8)); x.fillStyle = "#d9730c"; for (const [a, b] of [[10, 14], [18, 2], [-4, 22], [2, 8], [-18, 12]]) x.fillRect(a, b, 3.4, 3.4); ink("#4fae3c", () => { x.moveTo(0, -24); x.quadraticCurveTo(12, -46, 32, -36); x.quadraticCurveTo(22, -20, 0, -24); }, 5); },
@@ -24,10 +25,36 @@ const ICON = { // each on a square 120 wide with its middle at 0, 0
 }, put2 = (c, n, i, a, b, h) => put(c, S[n], i % S[n].cols, 0, a, b, h);
 export function icon(c, k, evo = -1, arm = "sword") { // the picture on a button
   c.width = c.height = 168; const t = c.getContext("2d"); t.scale(1.4, 1.4); t.translate(60, 60); const g = t.createRadialGradient(0, -14, 6, 0, 0, 88); g.addColorStop(0, BACK[k]); g.addColorStop(1, "#0b0816"); t.fillStyle = g; t.fillRect(-60, -60, 120, 120); shine(t, () => { t.globalAlpha = 0.5; glow(t, BACK[k], 0, -8, 62); t.globalAlpha = 1; });
-  if (k === "sword") { t.save(); t.rotate(arm === "bow" ? 2.6 : 2.36); put2(t, "arm-" + arm, 0, 0, 0, { sword: 146, glaive: 112, bow: 112 }[arm]); t.restore(); } else if (PATH[k]) { t.save(); t.translate(-60, -60); const p = new Path2D(PATH[k]), q = t.createLinearGradient(0, 18, 0, 104); q.addColorStop(0, k === "speed" ? "#fffbd0" : "#ff9aa6"); q.addColorStop(1, k === "speed" ? "#ff9a1f" : "#c4142e"); t.lineJoin = "round"; t.strokeStyle = INK; t.lineWidth = 9; t.stroke(p); t.fillStyle = q; t.fill(p); t.restore(); } else ICON[k](t, evo);
+  if (k === "own") mark(t, arm, evo); else if (k === "sword") { t.save(); t.rotate({ bow: 2.6, fist: 2.75 }[arm] || 2.36); put2(t, "arm-" + arm, 0, 0, 0, { sword: 146, glaive: 112, bow: 112, fist: 104, spear: 122, axe: 128, knife: 130 }[arm]); t.restore(); } else if (PATH[k]) { t.save(); t.translate(-60, -60); const p = new Path2D(PATH[k]), q = t.createLinearGradient(0, 18, 0, 104); q.addColorStop(0, k === "speed" ? "#fffbd0" : "#ff9aa6"); q.addColorStop(1, k === "speed" ? "#ff9a1f" : "#c4142e"); t.lineJoin = "round"; t.strokeStyle = INK; t.lineWidth = 9; t.stroke(p); t.fillStyle = q; t.fill(p); t.restore(); } else ICON[k](t, evo);
   return c;
 }
-export function drawThing(x, p, now, sky) { // whatever an art has set loose
+const hold = (x, n, a, b, r, z) => { x.save(); x.translate(a, b); x.rotate(r + Math.PI); const m = S["arm-" + n]; x.drawImage(m.img, -z / 2, -z / 2, z, z); x.restore(); }; // a weapon pointing along r
+function mark(c, arm, evo) { // the weapon's own art on a button
+  const col = TONE[arm], U = -Math.PI / 2; shine(c, () => { c.globalAlpha = 0.8; glow(c, col, 0, 0, 62); c.globalAlpha = 1; }); const many = (n, f) => { for (let i = 0; i < n; i++) f(i, (i / n) * T + U); };
+  if (arm === "fist") { if (evo === 0) for (const [a, b] of [[-26, -22], [26, -14], [-4, 20]]) hold(c, arm, a, b, -0.7, 56); else hold(c, arm, 0, 0, -0.7, evo === 1 ? 118 : 88); }
+  if (arm === "glaive") { if (evo === 1) many(3, (i, a) => hold(c, arm, Math.cos(a) * 24, Math.sin(a) * 24, a, 80)); else { many(evo === 0 ? 6 : 4, (i, a) => { c.save(); c.rotate(a); arc(c, 52); c.restore(); }); hold(c, arm, 0, 0, -0.8, 84); } }
+  if (arm === "sword") { if (evo === 1) hold(c, arm, 0, 0, -U, 132); else many(evo === 0 ? 5 : 3, (i) => hold(c, arm, (i - (evo === 0 ? 2 : 1)) * (evo === 0 ? 21 : 32), Math.abs(i - (evo === 0 ? 2 : 1)) * 9, U, 92)); }
+  if (arm === "spear") { if (evo === 1) hold(c, arm, 0, 0, -0.8, 144); else many(evo === 0 ? 5 : 3, (i) => hold(c, arm, (i - (evo === 0 ? 2 : 1)) * (evo === 0 ? 21 : 32), 14 + Math.abs(i - (evo === 0 ? 2 : 1)) * 10, U, 108)); }
+  if (arm === "axe") { for (const q of evo === 0 ? [24, 40, 56] : [50]) ring(c, col, 0, 24, q, q * 0.55); hold(c, arm, 0, evo === 1 ? 0 : -8, -U, evo === 1 ? 128 : 96); }
+  if (arm === "bow") for (const a of evo === 1 ? [-20, 0, 20] : [-38, -19, 0, 19, 38]) { shine(c, () => glow(c, evo === 0 ? "#ff6a1a" : col, a, evo === 1 ? 0 : 26, 18, evo === 1 ? 60 : 24)); dart(c, a, evo === 1 ? 0 : Math.abs(a) * 0.5 - 8, evo === 1 ? U : -U, 1.5); }
+  if (arm === "knife") many(evo === 1 ? 5 : 7, (i, a) => { if (evo === 1) shine(c, () => glow(c, "#ff7a2a", Math.cos(a) * 38, Math.sin(a) * 38, 24)); hold(c, arm, Math.cos(a) * 30, Math.sin(a) * 30, a, 54); });
+}
+const dart = (x, a, b, r, z) => { x.save(); x.translate(a, b); x.rotate(r + Math.PI / 2); x.scale(z, z); x.fillStyle = "#1a0f08"; x.fillRect(-2.6, -12, 5.2, 48); x.fillStyle = "#d9a45a"; x.fillRect(-1.3, -10, 2.6, 44); x.fillStyle = "#f4f0ff"; x.fillRect(-4.5, 26, 9, 10); x.beginPath(); x.moveTo(0, -26); x.lineTo(6, -8); x.lineTo(-6, -8); x.closePath(); x.lineWidth = 2.5; x.strokeStyle = INK; x.stroke(); x.fillStyle = "#eaf6ff"; x.fill(); x.restore(); };
+function drawOwn(x, p, now, sky) { // the weapons' own arts
+  const c = HUES.own, a = Math.atan2(p.vy, p.vx), end = Math.min(1, Math.max(0, p.t) * 6), low = p.r * 0.62, trail = (n, step, z) => shine(x, () => { x.globalAlpha = 0.5 * end; for (let i = 1; i <= n; i++) glow(x, c, p.x - Math.cos(a) * step * i, p.y - Math.sin(a) * step * i, z * (1 - i / (n + 2))); x.globalAlpha = 1; });
+  if (p.wait > 0) { if (!p.burst) return; if (p.s !== "rain") { shine(x, () => { x.globalAlpha = 0.35; glow(x, c, p.x, p.y, p.r * 1.2, low * 1.2); x.globalAlpha = 1; }); ring(x, c, p.x, p.y, p.r * 0.95, low * 0.95); } const h = Math.min(1, p.wait / 0.3); if (p.wait > 0.3) return;
+    if (p.s === "giant" || p.s === "axe") { const y = p.y - 110 - h * (640 + sky); shine(x, () => glow(x, c, p.x, y - 40, 110, 300)); hold(x, p.s === "axe" ? "axe" : "sword", p.x, y, Math.PI / 2 + (p.s === "axe" ? h * 5 : 0), 330); } if (p.s === "rain") { const y = p.y - h * (520 + sky); shine(x, () => glow(x, c, p.x, y - 50, 12, 70)); dart(x, p.x, y - 20, Math.PI / 2, 1.1); } return; }
+  if (p.s === "fist") { trail(4, p.r * 0.5, p.r * 1.5); shine(x, () => glow(x, c, p.x, p.y, p.r * 1.7)); hold(x, "fist", p.x, p.y, a, p.r * 2.5); shine(x, () => { x.globalAlpha = 0.45; hold(x, "fist", p.x, p.y, a, p.r * 2.5); x.globalAlpha = 1; }); }
+  if (p.s === "spin") { for (let i = 0; i < 6; i++) { x.save(); x.translate(p.x, p.y); x.rotate(now * 13 + (i * T) / 6); x.globalAlpha = end * (0.95 - i * 0.1); arc(x, p.r * (i % 2 ? 0.72 : 1)); x.restore(); } x.globalAlpha = 1; }
+  if (p.s === "wheel") { x.globalAlpha = end; for (let i = 0; i < 3; i++) { x.save(); x.translate(p.x, p.y); x.rotate(now * 20 + (i * T) / 3); arc(x, p.r); x.restore(); } hold(x, "glaive", p.x, p.y, now * 20, p.r * 2.2); x.globalAlpha = 1; }
+  if (p.s === "sword") { trail(4, 20, 30); hold(x, "sword", p.x, p.y, a, 92); }
+  if (p.s === "stab") { const h = Math.min(1, p.age * 12) * end; shine(x, () => glow(x, c, p.x, p.y - 20, 46 * h + 4, 80 * h + 4)); x.save(); x.beginPath(); x.rect(p.x - 80, p.y - 200, 160, 212); x.clip(); hold(x, "spear", p.x, p.y + 70 - 110 * h, -Math.PI / 2, 190); x.restore(); }
+  if (p.s === "dragon") { trail(9, 34, 120); shine(x, () => { glow(x, "#fff", p.x, p.y, 70); for (let i = 0; i < 12; i++) { const q = i * 24, w = Math.sin(now * 22 - i * 0.7) * 30; glow(x, c, p.x - Math.cos(a) * q - Math.sin(a) * w, p.y - Math.sin(a) * q + Math.cos(a) * w, 34 - i * 2); } }); hold(x, "spear", p.x, p.y, a, 270); }
+  if (p.s === "ray") { trail(7, 34, 58); shine(x, () => glow(x, "#fff", p.x, p.y, 40)); dart(x, p.x, p.y, a, 2.4); }
+  if (p.s === "rain" && p.t > 0) shine(x, () => { x.globalAlpha = end; glow(x, "#ff5a1a", p.x, p.y, 48, 32); glow(x, "#ffc23a", p.x, p.y - 8 - Math.sin(now * 14 + p.x) * 5, 20, 30); x.globalAlpha = 1; });
+  if (p.s === "knife") { trail(3, 13, 17); hold(x, "knife", p.x, p.y, a, 46); }
+}
+export function drawThing(x, p, now, sky) { if (p.k === "own") return drawOwn(x, p, now, sky); // whatever an art has set loose
   const low = p.r * 0.62;
   if (p.wait > 0) { // a mark on the ground, then what falls on it
     if (p.k !== "lava" || p.burst) { shine(x, () => { x.globalAlpha = 0.45; glow(x, HUES[p.k], p.x, p.y, p.r * 1.2, low * 1.2); x.globalAlpha = 1; }); ring(x, HUES[p.k], p.x, p.y, p.r * 0.95, low * 0.95); } if (p.wait > 0.3) return; const h = p.wait / 0.3;
