@@ -1,7 +1,7 @@
 // 고장 되찾기: the swordsman walks freely over the real map of one region (march-lands.js); a hex he stands on and fights in becomes ours, but a crowd that leans on our ground long enough takes it back. Rules only, no drawing (tools/sim_march.mjs plays them too).
 // Everything that fights is placed on the screen; g.cam is where the screen's corner is on the map, and a taken hex moves it.
 // The fish turned to stone are from the tale of 만어사 in 밀양; the fight, the arts and their numbers are made up.
-import { LANDS, ARTS, PAIRS } from "./march-lands.js?v=4";
+import { LANDS, ARTS, PAIRS } from "./march-lands.js?v=5";
 export const W = 540, H = 960, TOP = 170, HERO = { x: 270, y: 600 }, MAX = 620;
 export const KIND = {
   fish: { r: 13, hp: 10, v: 62, bite: 0.21 }, imp: { r: 14, hp: 20, v: 84, bite: 0.32 }, crab: { r: 25, hp: 120, v: 50, bite: 0.9 }, rock: { r: 34, hp: 330, v: 92, bite: 0 },
@@ -18,7 +18,12 @@ export const PAIR = { ...PAIRS, // two arts are taken along, and each pair does 
   "bell+ice": ["얼음 종", "종소리가 닿은 적이 얼어붙습니다"], "bell+wave": ["밀물 종", "종소리가 훨씬 멀리 퍼지고 세게 밀어냅니다"], "bell+bolt": ["천둥 종", "종이 울릴 때마다 벼락이 함께 떨어집니다"],
 }, pairOf = (l) => [...l].sort().join("+");
 export const STAT = { // what coins raise besides the arts
-  sword: { name: "공격력", say: "검과 무공이 더 세집니다" }, speed: { name: "속도", say: "더 빨리 걷고 더 자주 벱니다" }, body: { name: "체력", say: "최대 체력이 늘어납니다" },
+  sword: { name: "공격력", say: "무기가 크게 세지고 무공도 세집니다" }, speed: { name: "속도", say: "더 빨리 걷고 더 자주 벱니다" }, body: { name: "체력", say: "최대 체력이 늘어납니다" },
+};
+export const ARMS = { // one is carried, and each fights in its own way; from 공격력 TURN on, every so many blows is a great one
+  sword: { name: "환도", say: "빠르게 벤다. 많이 벨수록 무공이 더 빨리 돌아온다", great: "네 번째 칼마다 큰 검기가 멀리 날아간다", cd: 0.33, each: 4 },
+  glaive: { name: "월도", say: "느리지만 둘레를 한꺼번에 베고 밀쳐 낸다. 벤 만큼 체력이 돌아온다", great: "세 번째마다 땅을 울려 두 배로 넓게 벤다", cd: 0.8, each: 3 },
+  bow: { name: "각궁", say: "멀리서 줄줄이 꿰뚫는다. 큰 적과 보스에게 세 배로 아프다", great: "네 번째마다 화살 일곱 대가 부채꼴로 나간다", cd: 0.42, each: 4 },
 };
 export const TOP_LV = 30, TURN = 5, PAY = { fish: 1, imp: 2, crab: 6, rock: 0 }; // an art changes its shape at level TURN
 export const levelOf = (own, k) => own[k] || (STAT[k] ? 0 : 1), price = (own, k) => Math.round(HARD.price * HARD.dear ** (levelOf(own, k) - (STAT[k] ? 0 : 1)));
@@ -69,14 +74,14 @@ export function guide(g, stops = []) { // where to walk when nobody holds the sc
 const home = (c) => c.city === LAND.city || key(c.r, c.c) === GOAL, open = (c) => home(c) && c.r >= parseInt(GOAL) - 1;
 export const held = (g) => { let n = 0; for (const k of g.mine) if (!g.first.has(k)) n++; return n; }, ready = (g) => held(g) >= HARD.land; // the king comes out only when enough ground is held
 
-export function newGame(F, seed = Date.now(), { rank = {}, evo = {}, coins = 0, arts = LAND.arts.slice(0, 2) } = {}) {
+export function newGame(F, seed = Date.now(), { rank = {}, evo = {}, coins = 0, arts = LAND.arts.slice(0, 2), arm = "sword" } = {}) {
   let s = seed >>> 0; const rnd = () => ((s = (s + 0x6d2b79f5) | 0), (((Math.imul(s ^ (s >>> 15), 1 | s) + Math.imul(s ^ (s >>> 7), 61 | s)) ^ s) >>> 0) / 4294967296);
-  const g = { rnd, t: 0, hp: 100, kills: 0, rage: 0, foes: [], slashes: [], spears: [], waves: [], pools: [], pillars: [], beam: null, boss: null, arts: Object.fromEntries(arts.map((k, i) => [k, { cd: 1.2 + i * 1.5, evo: ART[k].evo.length ? evo[k] ?? -1 : 0, lv: 1 }])), pair: pairOf(arts), rank: { ...rank }, evo: { ...evo }, money: coins, earned: 0, choice: null, ult: 0, over: null, ev: [], due: 0, surge: 14, cut: 0, aim: -Math.PI / 2, best: 0, burst: [], grid: new Map(),
+  const g = { rnd, arm: ARMS[arm] ? arm : "sword", blow: 0, t: 0, hp: 100, kills: 0, rage: 0, foes: [], slashes: [], spears: [], waves: [], pools: [], pillars: [], beam: null, boss: null, arts: Object.fromEntries(arts.map((k, i) => [k, { cd: 1.2 + i * 1.5, evo: ART[k].evo.length ? evo[k] ?? -1 : 0, lv: 1 }])), pair: pairOf(arts), rank: { ...rank }, evo: { ...evo }, money: coins, earned: 0, choice: null, ult: 0, over: null, ev: [], due: 0, surge: 14, cut: 0, aim: -Math.PI / 2, best: 0, burst: [], grid: new Map(),
     F, own: new Set(), got: new Set(), siege: new Map(), lost: 0, idle: 0, fill: new Map(), on: START, home: true, safe: 0, back: null, map: new Map(F.cells.map((c) => [key(c.r, c.c), c])), mine: new Set(), path: [], taken: 0, has: {}, sword: 1, quick: 1, top: 100, lives: 2, walk: 0, side: 0, found: null, bells: [], things: [], trail: 0 };
   for (const c of F.cells) if (home(c) && c.r >= parseInt(START) && far(key(c.r, c.c), START) <= LAND.base && !PLACE[key(c.r, c.c)]) { claim(g, key(c.r, c.c)); g.got.add(key(c.r, c.c)); } g.first = new Set(g.mine); fit(g); g.hp = g.top; const h = g.map.get(START); g.cam = { x: h.x - HERO.x, y: h.y - HERO.y };
   for (let i = 0; i < 260; i++) spawn(g, "fish", 20 + rnd() * (W - 40), TOP + rnd() * 330); return g;
 }
-export const HARD = { a: 0.09, b: 6.5, full: 290, more: 1.1, bite: 4.6, rest: 5, cut: 0.33, hit: 9, reach: 180, rage: 0.03, boss: 950, need: 240, more2: 7, land: 15, price: 900, dear: 1.45, near: 150, siege: 75, mend: 3 }; // (the simulator turns these)
+export const HARD = { a: 0.09, b: 6.5, full: 290, more: 1.1, bite: 4.6, rest: 5, cut: 0.33, hit: 9, reach: 180, rage: 0.03, boss: 950, need: 240, more2: 7, land: 15, price: 900, dear: 1.45, near: 150, siege: 75, mend: 3, flow: 0.006, pole: 1.8, leech: 0.03, dart: 2 }; // (the simulator turns these)
 const grow = (g) => 1 + g.t * HARD.a + (g.t / 60) ** 2 * HARD.b;
 function spawn(g, k, x = 20 + g.rnd() * (W - 40), y = TOP - 40 - (g.sky || 0) + g.rnd() * 30) { if (arguments.length === 2 && g.rnd() < 0.4) { const a = g.rnd() < 0.5 ? -30 : W + 30, b = TOP + g.rnd() * 560; if (!ours(g, a, b)) { x = a; y = b; } } const q = KIND[k], hp = q.hp * grow(g); g.foes.push({ k, x, y, r: q.r, hp, max: hp, v: q.v * (0.85 + g.rnd() * 0.3), ice: 0, hit: 0, up: 0, ph: g.rnd() * 6 }); }
 const cellOf = (x, y) => ((y / 50) | 0) * 32 + ((x / 50) | 0);
@@ -141,6 +146,12 @@ export function rage(g) { if (g.rage < 100 || g.ult > 0 || g.over || g.choice) r
 export function pick(g, i) { const c = g.choice; if (!c?.list[i]) return; g.arts[c.k].evo = g.evo[c.k] = i; g.arts[c.k].cd = 0.3; g.choice = null; g.ev.push({ t: "gift", k: c.k }); } // the shape an art takes
 const earn = (g, n) => { g.money += n; g.earned += n; };
 const move = (g, mx, my) => { g.cam.x += mx; g.cam.y += my; for (const l of [g.foes, g.things, g.spears, g.slashes, g.pillars, g.pools, g.bells, g.waves, g.boss ? [g.boss] : []]) for (const e of l) { if (e.x !== undefined) e.x -= mx; e.y -= my; } g.ev.push({ t: "move", x: mx, y: my }); };
+function blow(g, great) { // one blow of what he carries
+  const wide = g.has.pavilion; g.ev.push({ t: "slash", great, r: 0 });
+  if (g.arm === "glaive") { const r = 128 * (wide ? 1.25 : 1) * (great ? 1.7 : 1), d = HARD.hit * HARD.pole * (1 + g.t * 0.013) * g.sword * (1 + 0.05 * levelOf(g.rank, "sword")) * (great ? 1.5 : 1); let n = 0; around(g, HERO.x, HERO.y - 6, r, (e) => { n++; hurt(g, e, d * (e.boss ? 1.2 : 1), "sword"); if (!e.boss) e.up = Math.max(e.up, great ? 95 : 48); }); g.hp = Math.min(g.top, g.hp + Math.min(n, 24) * HARD.leech); g.ev[g.ev.length - 1].r = r; return; }
+  const fan = g.arm === "bow" ? (great ? [-0.48, -0.32, -0.16, 0, 0.16, 0.32, 0.48] : wide ? [-0.24, -0.12, 0, 0.12, 0.24] : [-0.07, 0.07]) : wide ? [-0.34, 0, 0.34] : [0], one = g.arm === "bow" ? { arrow: true, v: 1150, reach: 620, left: 9, wide: 1 } : { v: 820, reach: great ? 560 : HARD.reach, left: great ? 90 : 26, wide: great ? 1.9 : 1 };
+  for (const q of fan) g.slashes.push({ x: HERO.x, y: HERO.y - 10, a: g.aim + q, go: 0, hits: new Set(), ...one });
+}
 export function step(g, dt, stick) { // stick: which way he is sent, [x, y] no longer than 1, or null
   if (g.over || g.choice || g.found) return;
   if (g.ult > 0) { g.ult -= dt; if (g.ult <= 0) { regrid(g); g.now = 0; for (const e of [...g.foes]) hurt(g, e, 170 * grow(g), "ult"); if (g.boss) hurt(g, g.boss, g.boss.max * 0.09, "ult"); g.ev.push({ t: "ultEnd" }); g.best = Math.max(g.best, g.now); g.foes = g.foes.filter((e) => !e.dead); } return; }
@@ -173,11 +184,12 @@ export function step(g, dt, stick) { // stick: which way he is sent, [x, y] no l
     if (b.act <= 0) { b.act = b.hp < b.max / 2 ? 2.2 : 3.2; b.n = (b.n || 0) + 1; if (b.n % 4 === 0) { g.flood = 5; g.ev.push({ t: "roar" }); } else { for (const o of b.hp < b.max / 2 ? [-0.32, 0.32] : [0]) { spawn(g, "rock", b.x, b.y + 30); const e = g.foes[g.foes.length - 1], a = Math.atan2(HERO.y - e.y, HERO.x - e.x) + o; e.v = 235; e.vx = Math.cos(a) * e.v; e.vy = Math.sin(a) * e.v; } g.ev.push({ t: "throw" }); } }
   }
   // the sword goes by itself for whoever is nearest, rocks first
-  let goal = null; { let m = 360 ** 2; for (const e of g.foes) { const d = gap(e) * (e.k === "rock" ? 0.3 : 1); if (d < m) { m = d; goal = e; } } if (b && !b.dead && (!goal || g.rnd() < 0.4)) goal = gap(b) < 420 ** 2 ? b : goal; }
+  let goal = null; { let m = (g.arm === "bow" ? 560 : 360) ** 2; for (const e of g.foes) { const d = gap(e) * (e.k === "rock" ? 0.3 : 1); if (d < m) { m = d; goal = e; } } if (b && !b.dead && (!goal || g.rnd() < 0.4)) goal = gap(b) < 420 ** 2 ? b : goal; }
   if (goal && g.cut < 0.08) { const a = Math.atan2(goal.y - HERO.y, goal.x - HERO.x); g.aim += Math.atan2(Math.sin(a - g.aim), Math.cos(a - g.aim)) * Math.min(1, dt * 30); }
-  g.cut -= dt; if (g.cut <= 0 && goal) { g.cut = HARD.cut * g.fast; for (const q of g.has.pavilion ? [-0.34, 0, 0.34] : [0]) g.slashes.push({ x: HERO.x, y: HERO.y - 10, a: g.aim + q, go: 0, big: true, left: 26, hits: new Set() }); g.ev.push({ t: "slash" }); }
-  for (const s of g.slashes) { const d = 820 * dt; s.x += Math.cos(s.a) * d; s.y += Math.sin(s.a) * d; s.go += d; const nx = -Math.sin(s.a), ny = Math.cos(s.a); for (const o of s.big ? [-44, -15, 15, 44] : [-26, 0, 26]) around(g, s.x + nx * o, s.y + ny * o, 15, (e) => { if (s.left > 0 && !s.hits.has(e)) { s.hits.add(e); s.left--; hurt(g, e, (HARD.hit) * (1 + g.t * 0.013) * g.sword * (e.boss ? 0.6 : 1), "sword"); if (!e.boss) e.up = Math.max(e.up, 14); } }); }
-  g.slashes = g.slashes.filter((s) => s.left > 0 && s.go < HARD.reach && s.x > -40 && s.x < W + 40);
+  g.cut -= dt; if (g.cut <= 0 && goal) { const A = ARMS[g.arm], great = levelOf(g.rank, "sword") >= TURN && ++g.blow % A.each === 0; g.cut = A.cd * g.fast; blow(g, great); }
+  const edge = HARD.hit * (1 + g.t * 0.013) * g.sword * (1 + 0.05 * levelOf(g.rank, "sword"));
+  for (const s of g.slashes) { const d = s.v * dt; s.x += Math.cos(s.a) * d; s.y += Math.sin(s.a) * d; s.go += d; const nx = -Math.sin(s.a), ny = Math.cos(s.a); for (const o of s.arrow ? [0] : [-44, -15, 15, 44]) around(g, s.x + nx * o * s.wide, s.y + ny * o * s.wide, 15 * s.wide, (e) => { if (s.left > 0 && !s.hits.has(e)) { s.hits.add(e); s.left--; const big = e.boss || e.k === "crab" || e.k === "rock"; hurt(g, e, edge * (s.arrow ? (big ? HARD.dart * 3 : HARD.dart) * (e.boss ? 0.6 : 1) : (e.boss ? 0.6 : 1) * (s.wide > 1 ? 1.6 : 1)), "sword"); if (!e.boss) e.up = Math.max(e.up, s.arrow ? 6 : 14); if (!s.arrow) for (const k in g.arts) g.arts[k].cd -= HARD.flow; } }); }
+  g.slashes = g.slashes.filter((s) => s.left > 0 && s.go < s.reach && s.x > -40 && s.x < W + 40);
   for (const k in g.arts) { const a = g.arts[k]; a.cd -= dt * g.quick; if (a.cd <= 0 && (live || b)) { a.cd = ART[k].cd * 0.95 ** Math.min(12, a.lv - 1) * (a.evo === 1 && k === "bolt" ? 1.5 : 1); CAST[k](g, a.evo); const u = PAIRS[g.pair]; if (u?.[2] === "echo" && u[3] === k) CAST[u[4]](g, g.arts[u[4]]?.evo ?? -1, 2); } }
   things(g, dt);
   for (const s of g.spears) { s.x += s.vx * dt; s.y += s.vy * dt; around(g, s.x, s.y, 24, (e) => { if (s.hits.has(e)) return; s.hits.add(e); if (!e.boss) e.ice = 1.7; hurt(g, e, e.boss ? 60 : 19 * (1 + g.t * 0.01), "ice"); }); }
