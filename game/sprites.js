@@ -1,7 +1,7 @@
 // The painted sheets (tools/sprites draws them): loading, and putting one picture of a film on the field.
-import { SHEETS } from "./sprite-sheets.js?v=14";
+import { SHEETS } from "./sprite-sheets.js?v=15";
 export const S = {}; const ver = new URL(import.meta.url).search, T = Math.PI * 2;
-export const load = (names) => Promise.all(names.filter((n) => !S[n]).map(async (n) => { const i = new Image(); i.src = new URL(`../assets/sprites/${n}.webp`, import.meta.url).href + ver; await i.decode(); const [w, h, cols] = SHEETS[n]; S[n] = { img: globalThis.createImageBitmap ? await createImageBitmap(i) : i, w, h, cols }; }));
+export const load = (names) => Promise.all(names.filter((n) => !S[n]).map(async (n) => { let i; for (let t = 0; ; t++) try { i = new Image(); i.src = new URL(`../assets/sprites/${n}.webp`, import.meta.url).href + ver + (t ? (ver ? "&" : "?") + "again=" + t : ""); await i.decode(); break; } catch (e) { if (t > 3) throw e; await new Promise((ok) => setTimeout(ok, 400 * (t + 1))); } const [w, h, cols] = SHEETS[n]; S[n] = { img: globalThis.createImageBitmap ? await createImageBitmap(i) : i, w, h, cols }; }));
 export const face8 = (a) => (((Math.round((a - Math.PI / 2) / (Math.PI / 4)) % 8) + 8) % 8); // which row looks along this angle
 export function put(x, s, i, r, a, b, h, w = (h * s.w) / s.h) { x.drawImage(s.img, i * s.w, r * s.h, s.w, s.h, a - w / 2, b - h / 2, w, h); }
 export function film(x, n, q, a, b, h, w) { const s = S[n]; put(x, s, Math.max(0, Math.min(s.cols - 1, Math.floor(q * s.cols))), 0, a, b, h, w); } // q from 0 to 1

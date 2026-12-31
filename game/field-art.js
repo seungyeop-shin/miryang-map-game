@@ -1,5 +1,5 @@
 // The battlefield as a map: what stands on each hex, what is ours and what is still dark. Same thick outlines as horde-art.js.
-import { SIGNS, signAt } from "./march-look.js?v=14";
+import { SIGNS, signAt } from "./march-look.js?v=15";
 const T = Math.PI * 2, INK = "#0a0710", S3 = Math.sqrt(3); let x;
 const put = (c, f, l = 0) => { x.beginPath(); f(); if (l) { x.strokeStyle = INK; x.lineWidth = l; x.lineJoin = x.lineCap = "round"; x.stroke(); } x.fillStyle = c; x.fill(); };
 const P = (...p) => () => { p.forEach(([a, b], i) => (i ? x.lineTo(a, b) : x.moveTo(a, b))); x.closePath(); }, O = (a, b, r, q = r) => () => x.ellipse(a, b, r, q, 0, 0, T);
