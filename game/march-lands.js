@@ -3,12 +3,12 @@
 // power: berry = more health, stones = the fourth art, paddy = health comes back, rail = hexes are won faster, pavilion = three blades of light
 export const LANDS = {
   miryang: {
-    id: "miryang", name: "밀양", obj: "밀양을", city: "밀양시", say: "강과 들, 돌강의 고장", start: "242,214", goal: "233,213", base: 9, arts: ["ice", "wave", "bolt", "bell"], king: "만어왕", kingSub: "돌이 된 물고기들의 왕", story: "돌이 된 물고기 떼가 밀양을 덮쳤다.", foes: ["fish", "boar", "toad", "crab"], shot: "bubble", trick: "burst", captain: "돌가재 장수", soft: 0.85, crown: 0.66, land: 5, scenes: { "236,219": "stones", "234,215": "rail" }, gate: "영남루", to: "영남루로", at: "영남루에서 만어왕이 기다린다",
+    id: "miryang", name: "밀양", obj: "밀양을", city: "밀양시", say: "강과 들, 돌강의 고장", start: "242,214", goal: "233,213", base: 9, arts: ["ice", "wave", "bolt", "bell"], king: "만어왕", kingSub: "돌이 된 물고기들의 왕", story: "돌이 된 물고기 떼가 밀양을 덮쳤다.", foes: ["fish", "boar", "toad", "crab"], shot: "bubble", trick: "burst", captain: "돌가재 장수", soft: 0.85, gate: "영남루", to: "영남루로", at: "영남루에서 만어왕이 기다린다",
     places: {
       "240,219": { id: "berry", clue: "달콤한 딸기 냄새가 난다", power: "berry", name: "삼랑진 딸기", tag: "특산물", say: "1943년, 우리나라에서 딸기 농사를 처음 시작한 곳으로 알려져 있다.", gift: "체력이 가득 차고 더 튼튼해집니다" },
-      "236,219": { id: "stones", clue: "돌에서 종소리가 난다고 한다", power: "stones", name: "만어산 돌강", tag: "천연기념물", say: "빙하기에 비탈을 흘러내린 바위 무리. 두드리면 종소리가 난다. 물고기 떼가 돌로 변했다는 이야기가 내려온다.", gift: "‘돌강’ 단추로 바위를 부르고, 새 무공 ‘돌종 울림’도 배웁니다" },
+      "236,219": { id: "stones", clue: "돌에서 종소리가 난다고 한다", power: "stones", name: "만어산 돌강", tag: "천연기념물", say: "빙하기에 비탈을 흘러내린 바위 무리. 두드리면 종소리가 난다. 물고기 떼가 돌로 변했다는 이야기가 내려온다.", gift: "새 무공 ‘돌종 울림’을 배웁니다" },
       "240,212": { id: "paddy", clue: "흙냄새가 짙고 들이 넓다고 한다", power: "paddy", name: "하남들", tag: "생산성", say: "낙동강과 밀양강이 실어 온 흙이 쌓여 생긴 넓은 들이다.", gift: "이제부터 체력이 저절로 돌아옵니다" },
-      "234,215": { id: "rail", clue: "기적 소리가 들린다", power: "rail", name: "밀양역", tag: "교통", say: "1905년 경부선이 열리면서 기차가 다니기 시작했고, 밀양은 더욱 번성했다.", gift: "‘기차’ 단추로 기차를 부르고, 칸도 더 빨리 되찾습니다" },
+      "234,215": { id: "rail", clue: "기적 소리가 들린다", power: "rail", name: "밀양역", tag: "교통", say: "1905년 경부선이 열리면서 기차가 다니기 시작했고, 밀양은 더욱 번성했다.", gift: "칸을 더 빨리 되찾습니다" },
       "232,215": { id: "pavilion", clue: "강에 비친 달이 기둥처럼 보인다고 한다", power: "pavilion", name: "월연대", tag: "명승", say: "1520년 무렵 이태가 벼슬을 버리고 내려와 지은 정자. 보름이면 강에 비친 달이 기둥처럼 보인다고 했다.", gift: "무기가 훨씬 넓게 나갑니다" },
       "233,213": { id: "yeongnam", name: "영남루", tag: "국보", say: "밀양강 절벽 위에 선 누각. 진주 촉석루, 평양 부벽루와 함께 조선 3대 누각으로 꼽힌다. 2023년에 국보가 되었다.", gift: "밀양을 모두 되찾았습니다" },
     },
