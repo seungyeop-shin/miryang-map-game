@@ -1,5 +1,5 @@
 // 길 따라 되찾기: pick the next hex on the map, win a short fight in it, open its chest, and reach the king before the days run out. Rules only; no drawing.
-import { MOVES } from "./march-arms.js?v=21"; export { MOVES }; import { TOWNS } from "./towns.js?v=21"; export { TOWNS };
+import { MOVES } from "./march-arms.js?v=22"; export { MOVES }; import { TOWNS } from "./towns.js?v=22"; export { TOWNS };
 export const A = 430, B = 560, TOP = 5; // A, B: half the width and height of a battlefield. 단계: each one hits harder
 export let TOWN, START, GOAL, DAYS, ARTS, LESSONS, PLACES, FOE, WEAK, FEAR; // what belongs to the 고장 one is in
 export function visit(id) { TOWN = TOWNS[id] || TOWNS.miryang; ({ start: START, goal: GOAL, days: DAYS, arts: ARTS, lessons: LESSONS, places: PLACES, foes: FOE, weak: WEAK, fear: FEAR } = TOWN); return TOWN; } visit("miryang"); // WEAK: [what hurts it more, what hurts it less]; FEAR: the art each kind cannot stand
@@ -46,9 +46,9 @@ export function harden(run, k, charm, roll = Math.random()) { // the stones are 
   run.luck["+" + k] = 0; run.up[k]++; if (k === "sword") run.atk *= 1.09; if (k === "speed") run.spd *= 1.045; if (k === "body") { run.top += 6; run.hp += 6; } return true;
 }
 // ---- things to wear: found in chests, kept in a bag, taken apart for stones. The hardening belongs to the place they are worn in, so a better find costs nothing ----
-export const BAG = 9, WORTH = [1, 2, 4], BASE = { sword: [0.03, 0.08, 0.14], body: [0.03, 0.07, 0.12], speed: [0.02, 0.05, 0.08] }, TRAITS = { sword: ["hunt0", "hunt1", "hunt2", "hunt3", "crit", "drain"], body: ["thorn", "herb", "stout"], speed: ["dodge", "luck", "purse"] };
+export const BAG = 32, WORTH = [1, 2, 4], BASE = { sword: [0.03, 0.08, 0.14], body: [0.03, 0.07, 0.12], speed: [0.02, 0.05, 0.08] }, TRAITS = { sword: ["hunt0", "hunt1", "hunt2", "hunt3", "crit", "drain"], body: ["thorn", "herb", "stout"], speed: ["dodge", "luck", "purse"] };
 export const find = (R, g) => { const s = GEAR[Math.floor(R() * 3)], l = TRAITS[s]; return { s, g, t: l[Math.floor(R() * l.length)] }; }, base = (run, s) => (run.worn?.[s] ? BASE[s][run.worn[s].g] : 0), trait = (run, t) => GEAR.some((s) => run.worn?.[s]?.t === t);
-export function stow(run, it) { run.bag ||= []; if (run.bag.length < BAG) { run.bag.push(it); return true; } run.stones = (run.stones || 0) + WORTH[it.g]; return false; } // no room: it is taken apart at once
+export function stow(run, it) { (run.bag ||= []).push(it); } // more than a run can bring; nothing is ever taken apart unasked
 export function wear(run, i) { const it = run.bag?.[i]; if (!it) return; run.worn ||= {}; const old = run.worn[it.s]; run.worn[it.s] = it; if (old) run.bag[i] = old; else run.bag.splice(i, 1); }
 export function scrap(run, i) { const it = run.bag?.splice(i, 1)[0]; if (it) run.stones = (run.stones || 0) + WORTH[it.g]; return it ? WORTH[it.g] : 0; }
 export const poorer = (run) => (run.bag || []).map((it, i) => [it, i]).filter(([it]) => run.worn?.[it.s] && run.worn[it.s].g >= it.g).map(([, i]) => i); // what is no better than what he wears
@@ -67,7 +67,7 @@ export function mix(run, k, roll = Math.random()) { // → what came out, or nul
 export const boxOf = (run, key) => { const c = run.cells[key]; return PLACES[key] || c.task === "hunt" ? "gold" : c.task === "wipe" ? "wood" : "silver"; }; // the harder the task, the better the chest
 const GRADE = { wood: [0.6, 0.92], silver: [0.36, 0.8], gold: [0, 0.55] }, UP = { coin: [40, 70, 110], piece: [1, 2, 3], stone: [1, 2, 3], charm: [1, 1, 1] }; // how good, by the metal of the chest (below the first: common, below the second: rare, else a treasure), and how much of it
 const ODD = { gear: 4.5, piece: 5, stone: 3.4, coin: 1.6, charm: 0.9, art: 0.6 }; // materials; only an art is ready to use
-function gain(run, o) { const { k, n } = o; if (k === "sword") run.atk *= 1 + n / 100; if (k === "speed") run.spd *= 1 + n / 100; if (k === "body") { run.top += n; heal(run, n); } if (k === "coin") run.coins += n; if (k === "charm") run.charms += n; if (k === "gear") o.kept = stow(run, { s: o.s, g: o.g, t: o.t }); if (k === "stone") run.stones = (run.stones || 0) + n; if (k === "piece") run.pieces = (run.pieces || 0) + n; if (k === "art") run.arts[o.art] = 1; return o; }
+function gain(run, o) { const { k, n } = o; if (k === "sword") run.atk *= 1 + n / 100; if (k === "speed") run.spd *= 1 + n / 100; if (k === "body") { run.top += n; heal(run, n); } if (k === "coin") run.coins += n; if (k === "charm") run.charms += n; if (k === "gear") stow(run, { s: o.s, g: o.g, t: o.t }); if (k === "stone") run.stones = (run.stones || 0) + n; if (k === "piece") run.pieces = (run.pieces || 0) + n; if (k === "art") run.arts[o.art] = 1; return o; }
 export const taught = (key, run) => PLACES[key]?.art || run.cells[key].learn;
 export function take(run, key) { // he holds it now. What the place itself gives he has at once; then three chests stand there, and he may open one (open) → { key, box, sure, boxes }
   const c = run.cells[key], p = PLACES[key], a = taught(key, run); run.own.push(key); run.at = key; heal(run, run.top * REST + (trait(run, "herb") ? 6 : 0)); if (run.has.paddy) heal(run, 8); if (c.gift === "rest" && !p) { heal(run, 45); return null; }
