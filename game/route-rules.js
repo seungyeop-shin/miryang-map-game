@@ -1,11 +1,11 @@
 // 길 따라 되찾기: pick the next hex on the map, win a short fight in it, open its chest, and reach the king before the days run out. Rules only; no drawing.
-import { MOVES } from "./march-arms.js?v=16"; export { MOVES };
+import { MOVES } from "./march-arms.js?v=17"; export { MOVES };
 export const A = 430, B = 560, START = "242,214", GOAL = "233,213", DAYS = 14; // A, B: half the width and height of a battlefield
-const EASY = 0.78, REST = 0.1; // how hard the foe hits; how much of his health comes back with every hex won
+const EASY = 0.74, REST = 0.1; // how hard the foe hits; how much of his health comes back with every hex won
 const T = Math.PI * 2, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 // seven weapons. cd: seconds between blows, d: how hard, r: how far, wide: half the angle it covers, push: how far it throws, skin: how much of a hit he feels, run: how fast he walks, type: cut | stab | blunt
 export const ARMS = {
-  fist: { name: "권", full: "권법", type: "blunt", say: "짧지만 가장 빠르다", cd: 0.3, d: 11, r: 100, wide: 1, push: 70, hp: 115, skin: 0.63, run: 1.08 },
+  fist: { name: "권", full: "권법", type: "blunt", say: "짧지만 가장 빠르다", cd: 0.3, d: 11, r: 100, wide: 1, push: 70, hp: 115, skin: 0.57, run: 1.08 },
   sword: { name: "검", full: "검법", type: "cut", say: "고르게 강하다", cd: 0.52, d: 15, r: 128, wide: 1.25, push: 110, hp: 105, skin: 0.54, run: 1 },
   glaive: { name: "도", full: "도법", type: "cut", say: "느리고 넓게, 크게 벤다", cd: 0.82, d: 30, r: 148, wide: 1.5, push: 160, hp: 118, skin: 0.48, run: 0.95 },
   spear: { name: "창", full: "창법", type: "stab", say: "한 줄로 길게 꿰뚫는다", cd: 0.5, d: 20, r: 196, wide: 0.3, push: 120, hp: 102, skin: 0.84, run: 1 },
@@ -39,7 +39,7 @@ export const TASK = { wipe: ["적을 모두 물리치세요", 20], nest: ["알�
 export const KIND = { wood: "숲", hill: "산", mill: "공장", farm: "들", town: "시내" };
 export const FOE = { // r: how big, v: how fast
   fish: { r: 19, hp: 24, v: 104, d: 6, coin: 3, name: "돌물고기 떼" }, boar: { r: 23, hp: 46, v: 80, d: 11, coin: 5, name: "멧돼지 떼" }, toad: { r: 22, hp: 30, v: 60, d: 8, coin: 5, name: "독두꺼비 떼" }, crab: { r: 34, hp: 150, v: 58, d: 13, coin: 12, name: "돌가재" },
-  chief: { r: 50, hp: 1150, v: 74, d: 17, coin: 70 }, king: { r: 74, hp: 13500, v: 66, d: 17, coin: 0 }, nest: { r: 34, hp: 210, v: 0, d: 0, coin: 14 },
+  chief: { r: 50, hp: 1150, v: 74, d: 17, coin: 70 }, king: { r: 74, hp: 12300, v: 66, d: 17, coin: 0 }, nest: { r: 34, hp: 210, v: 0, d: 0, coin: 14 },
 };
 export const random = (s) => () => ((s = (s * 16807) % 2147483647), (s - 1) / 2147483646);
 export function board(F) { // the hexes of 밀양 and who touches whom
@@ -52,7 +52,7 @@ export function newRun(M, seed, arm, tier = 1) {
   Object.assign(cells["240,212"], { task: "guard", foe: "boar" }); Object.assign(cells["240,219"], { task: "guard", foe: "fish" }); Object.assign(cells["236,219"], { task: "hunt", foe: "crab" }); Object.assign(cells["234,215"], { task: "hold", foe: "toad" }); Object.assign(cells["232,215"], { task: "nest", foe: "toad" }); Object.assign(cells[GOAL], { task: "king", foe: "fish" });
   const near = [...M.get(START).near].filter((k) => M.get(k).r <= 242); near.forEach((k, i) => { cells[k].task = "wipe"; cells[k].foe = "fish"; if (!PLACES[k]) cells[k].gift = i % 3 === 0 ? "sword" : "art"; });
   for (const a in LESSONS) { const l = [...M.keys()].filter((k) => LESSONS[a].includes(M.get(k).k) && !PLACES[k] && k !== START && !cells[k].learn && !near.includes(k)).map((k) => [far(M, START, k), k]).filter(([d, k]) => d > 1 && d < 7 && M.get(k).r <= 241); const k = l[Math.floor(R() * l.length)]?.[1]; if (k) Object.assign(cells[k], { gift: "lesson", learn: a, task: a === "ice" ? "hold" : a === "bolt" ? "hunt" : "nest" }); }
-  const hp = ARMS[arm].hp; return { v: 4, tier, seed, arm, hp, top: hp, atk: 1, spd: 1, coins: 0, days: DAYS, day: 0, arts: { own: 1 }, books: 0, charms: 0, luck: {}, up: { sword: 0, speed: 0, body: 0 }, has: {}, own: [START], at: START, cells, won: 0, kills: 0, over: "" };
+  const hp = ARMS[arm].hp; return { v: 5, tier, seed, arm, hp, top: hp, atk: 1, spd: 1, coins: 0, days: DAYS, day: 0, arts: { own: 1 }, books: 0, charms: 0, luck: {}, up: { sword: 0, speed: 0, body: 0 }, has: {}, own: [START], at: START, cells, won: 0, kills: 0, over: "" };
 }
 export const reach = (M, run) => { const own = new Set(run.own), o = new Set(); for (const k of run.own) for (const n of M.get(k).near) if (!own.has(n)) o.add(n); return o; };
 export function far(M, a, to = GOAL) { const d = new Map([[a, 0]]), q = [a]; for (const k of q) { if (k === to) return d.get(k); for (const n of M.get(k).near) if (!d.has(n)) { d.set(n, d.get(k) + 1); q.push(n); } } return 99; }
@@ -67,15 +67,16 @@ export function forge(run, k, charm, roll = Math.random()) { // books are spent 
   const c = cost(run, k); if (!c || run.books < c) return null; if (charm && !run.charms) charm = false; const p = odds(run, k, charm); run.books -= c; if (charm) run.charms--; if (roll < p) { run.arts[k]++; run.luck[k] = 0; return true; } run.luck[k] = (run.luck[k] || 0) + LUCK; return false;
 }
 export const boxOf = (run, key) => { const c = run.cells[key]; return PLACES[key] || c.task === "hunt" ? "gold" : c.task === "wipe" ? "wood" : "silver"; }; // the harder the task, the better the chest
-const GRADE = { wood: [0.65, 0.93], silver: [0.4, 0.82], gold: [0, 0.6] }, UP = { sword: [10, 16, 26], speed: [7, 11, 18], body: [12, 20, 34], coin: [90, 160, 300], book: [2, 3, 5] }, LEANS = ["art", "sword", "speed", "body", "coin"];
+const GRADE = { wood: [0.6, 0.92], silver: [0.36, 0.8], gold: [0, 0.55] }, UP = { sword: [12, 19, 30], speed: [9, 14, 22], body: [16, 26, 42], coin: [110, 190, 340], book: [2, 4, 6], charm: [1, 2, 3] }; // how good, by the metal of the chest (below the first: common, below the second: rare, else a treasure), and how much of it
+const ODD = { book: 3.2, art: 2.6, sword: 1.8, body: 1.6, speed: 1.5, coin: 1.5, charm: 0.9 };
 function gain(run, o) { const { k, n } = o; if (k === "sword") run.atk *= 1 + n / 100; if (k === "speed") run.spd *= 1 + n / 100; if (k === "body") { run.top += n; heal(run, n + 12); } if (k === "coin") run.coins += n; if (k === "book") run.books += n; if (k === "charm") run.charms += n; if (k === "art") run.arts[o.art] = 1; return o; }
 export const taught = (key, run) => PLACES[key]?.art || run.cells[key].learn;
 export function take(run, key) { // he holds it now. What the place itself gives he has at once; then three chests stand there, and he may open one (open) → { key, box, sure, boxes }
   const c = run.cells[key], p = PLACES[key], a = taught(key, run); run.own.push(key); run.at = key; heal(run, run.top * REST); if (run.has.paddy) heal(run, 15); if (c.gift === "rest" && !p) { heal(run, 45); return null; }
   const box = boxOf(run, key), R = random(((run.seed + (+key.slice(0, 3)) * 911 + (+key.slice(4)) * 37 + run.day * 13) % 2147483000) + 7), sure = []; for (let i = 0; i < 6; i++) R();
   if (a) sure.push(gain(run, run.arts[a] ? { k: "book", n: 4, g: 2 } : { k: "art", art: a, g: 2 })); if (p) { run.has[p.id] = true; if (p.id === "berry") { run.top += 40; run.hp = run.top; } if (p.id === "stones") run.atk *= 1.15; if (p.id === "rail") run.days += 3; sure.push({ k: "place", g: 1, id: p.id }); }
-  const first = run.own.length === 2, lean = first || p || !LEANS.includes(c.gift) ? "art" : c.gift, rest = LEANS.filter((k) => k !== lean), leans = [lean]; while (leans.length < 3) leans.push(rest.splice(Math.floor(R() * rest.length), 1)[0]); leans.sort(() => R() - 0.5);
-  const fresh = SLOTS.filter((k) => !run.arts[k]), boxes = leans.map((k) => { const r = R(), [u, v] = GRADE[box], g = r < u ? 0 : r < v ? 1 : 2, items = []; if (k !== "art") items.push({ k, n: UP[k][g], g }); else if (fresh.length && (first || R() < 0.62)) items.push({ k: "art", art: fresh[Math.floor(R() * fresh.length)], g: 2 }); else items.push({ k: "book", n: UP.book[g], g }); if (items[0].k !== "book") items.push({ k: "book", n: 1, g: 0 }); if (R() < (box === "gold" ? 0.7 : 0.2)) items.push({ k: "charm", n: 1, g: 1 }); return { lean: k, items }; });
+  const fresh = SLOTS.filter((k) => !run.arts[k]), kinds = [], draw = () => { const l = Object.entries(ODD).filter(([k]) => !kinds.includes(k) && (k !== "art" || fresh.length)); let n = R() * l.reduce((m, [, w]) => m + w, 0); return l.find(([, w]) => (n -= w) <= 0)?.[0] || l[0][0]; }; if (run.own.length === 2) kinds.push("art"); while (kinds.length < 3) kinds.push(draw()); for (let i = 2; i > 0; i--) { const n = Math.floor(R() * (i + 1)); [kinds[i], kinds[n]] = [kinds[n], kinds[i]]; }
+  const boxes = kinds.map((k) => { const r = R(), [u, v] = GRADE[box], g = r < u ? 0 : r < v ? 1 : 2; return { items: [k === "art" ? { k, art: fresh[Math.floor(R() * fresh.length)], g: 2 } : { k, n: UP[k][g], g }] }; }); // one thing in each, all three different; nobody is told before it is opened
   return (run.offer = { key, box, sure, boxes });
 }
 export function open(run, i) { const o = run.offer; run.offer = null; o.boxes[i].items.forEach((q) => gain(run, q)); return o.boxes[i].items; }

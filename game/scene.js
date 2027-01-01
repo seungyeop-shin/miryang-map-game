@@ -1,5 +1,5 @@
 // The place of a fight: ground, what stands round it, and the things in it. The sheets come from tools/sprites (scene-*.glsl); one place is made when a fight begins and then only copied.
-import { S, T, glow, shine } from "./sprites.js?v=16";
+import { S, T, glow, shine } from "./sprites.js?v=17";
 // how tall a sheet is on the field and where its feet are (from the top, of its height)
 const ART = { pine: [254, 0.89], leaf: [254, 0.89], bush: [120, 0.7], boulder: [230, 0.674], fish: [190, 0.632], cliff: [254, 0.803], giwa: [274, 0.774], choga: [226, 0.757], wall: [168, 0.655], jeong: [310, 0.79], yeongnam: [400, 0.82], station: [290, 0.776], film: [300, 0.7], yard: [280, 0.804], works: [266, 0.793], mill: [320, 0.8125], straw: [240, 0.771], bits: [160, 0.825], nest: [216, 0.676] };
 const FLOOR = ["grass", "wood", "gravel", "earth", "flag", "plate", "water", "stub", "black"], GRASS = 0, REED = 1, RICE = 2, BERRY = 3, JARS = 4, FENCE = 5, LAMP = 6, SCARE = 7;
