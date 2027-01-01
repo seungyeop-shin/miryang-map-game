@@ -1,6 +1,6 @@
 // How the arts look on the field and on their buttons, and the signs of 경주 and 서귀포.
-import { MOVES, SLOTS } from "./march-arms.js?v=18";
-import { S, put, loop, glow, ring, shine, zap, arc, tint, face8 } from "./sprites.js?v=18";
+import { MOVES, SLOTS } from "./march-arms.js?v=19";
+import { S, put, loop, glow, ring, shine, zap, arc, tint, face8 } from "./sprites.js?v=19";
 const T = Math.PI * 2, INK = "#0a0710"; let x;
 const ink = (c, f, l = 0) => { x.beginPath(); f(); if (l) { x.strokeStyle = INK; x.lineWidth = l; x.lineJoin = x.lineCap = "round"; x.stroke(); } x.fillStyle = c; x.fill(); };
 const line = (c, w, f) => { x.beginPath(); f(); x.strokeStyle = c; x.lineWidth = w; x.lineCap = x.lineJoin = "round"; x.stroke(); };

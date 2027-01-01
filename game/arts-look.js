@@ -1,6 +1,6 @@
 // How the arts look in the fights of 길 따라 되찾기: those of the seven weapons (march-arms.js), those of the places (r-…), the ordinary blows, and what they leave on the ground.
 // The sheets (tools/sprites/art-light.glsl, art-solid.glsl) are mostly in greys; a scale of four colours, from the ink at the rim to the white of the core, gives each weapon its hue.
-import { S, put, glow, shine } from "./sprites.js?v=18";
+import { S, put, glow, shine } from "./sprites.js?v=19";
 const T = Math.PI * 2, { sin, cos, min, max, floor, abs, hypot, atan2 } = Math;
 export const ARTFX = ["slash", "reap", "heave", "whirl", "moon", "cut", "burst", "ring", "roll", "puff", "cloud", "fire", "boom", "wave", "meteor", "bolt", "wake", "sign", "crater", "crater-lit", "rift", "rift-lit", "rime", "bell", "breath", "gale", "step", "spark", "bits", "chip", "arms", "disc", "great", "palm", "dragon", "ice", "fish"].map((n) => "art-" + n).concat("fx-glow");
 // what only the arts of one town need: load these for the town that is played, beside ARTFX (which still holds those of 밀양)
