@@ -1,5 +1,5 @@
 // The painted sheets (tools/sprites draws them): loading, and putting one picture of a film on the field.
-import { SHEETS } from "./sprite-sheets.js?v=19";
+import { SHEETS } from "./sprite-sheets.js?v=20";
 export const S = {}; const ver = new URL(import.meta.url).search, T = Math.PI * 2;
 // (unfolded once only, straight from the file: an <img> beside the bitmap would hold every sheet twice)
 export const load = (names) => Promise.all(names.filter((n) => !S[n]).map(async (n) => { let img; for (let t = 0; ; t++) try { const u = new URL(`../assets/sprites/${n}.webp`, import.meta.url).href + ver + (t ? (ver ? "&" : "?") + "again=" + t : ""); if (globalThis.createImageBitmap) { const r = await fetch(u); if (!r.ok) throw new Error(n + " " + r.status); img = await createImageBitmap(await r.blob()); } else { img = new Image(); img.src = u; await img.decode(); } break; } catch (e) { if (t > 3) throw e; await new Promise((ok) => setTimeout(ok, 400 * (t + 1))); } const [w, h, cols] = SHEETS[n]; S[n] = { img, w, h, cols }; }));
