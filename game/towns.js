@@ -7,7 +7,7 @@ const place = (id, power, art, name, tag, say, o) => ({ id, power, art, name, ta
 const BIG = { chief: { r: 50, hp: 1150, v: 74, d: 17, coin: 70 }, king: { r: 74, hp: 7600, v: 66, d: 17, coin: 0 }, nest: { r: 34, hp: 210, v: 0, d: 0, coin: 14 } };
 export const TOWNS = {
   miryang: {
-    id: "miryang", name: "밀양", obj: "밀양을", city: "밀양시", say: "강과 들, 돌강의 고장", start: "242,214", goal: "233,213", days: 20, soft: 0.93, rise: 0.8, king: "만어왕", chief: "돌가재 장수", gate: "영남루", guard: "볏가리를", nest: "알집", shot: "spit", sheet: "king",
+    id: "miryang", name: "밀양", obj: "밀양을", city: "밀양시", say: "강과 들, 돌강의 고장", start: "242,214", goal: "233,213", days: 20, soft: 0.93, rise: 0.66, king: "만어왕", chief: "돌가재 장수", gate: "영남루", guard: "볏가리를", nest: "알집", shot: "spit", sheet: "king",
     pack: ["fish", "boar", "toad", "crab"],
     foes: { fish: { as: "fish", r: 19, hp: 24, v: 104, d: 6, coin: 3, name: "돌물고기 떼" }, boar: { as: "boar", r: 23, hp: 46, v: 80, d: 11, coin: 5, name: "멧돼지 떼" }, toad: { as: "toad", r: 22, hp: 30, v: 60, d: 8, coin: 5, name: "독두꺼비 떼" }, crab: { as: "crab", r: 34, hp: 150, v: 58, d: 13, coin: 12, name: "돌가재" }, ...BIG },
     weak: { toad: ["cut", "blunt"], boar: ["stab", "cut"], crab: ["blunt", "stab"], chief: ["blunt", "stab"], nest: ["cut", "stab"] }, fear: { fish: "bolt", boar: "rain", toad: "ice", crab: "bell", chief: "bell" },
@@ -27,7 +27,7 @@ export const TOWNS = {
     },
   },
   gyeongju: {
-    id: "gyeongju", name: "경주", obj: "경주를", city: "경주시", say: "별과 천마, 신라의 고장", start: "215,237", goal: "207,238", days: 20, soft: 1, rise: 0.66, king: "돌도깨비왕", chief: "돌사자 장수", gate: "첨성대", guard: "제사상을", nest: "도깨비 알집", shot: "arrow", sheet: "kinggy",
+    id: "gyeongju", name: "경주", obj: "경주를", city: "경주시", say: "별과 천마, 신라의 고장", start: "215,237", goal: "207,238", days: 20, soft: 1, rise: 0.54, king: "돌도깨비왕", chief: "돌사자 장수", gate: "첨성대", guard: "제사상을", nest: "도깨비 알집", shot: "arrow", sheet: "kinggy",
     pack: ["guard", "imp", "archer", "lion"],
     foes: { guard: { as: "fish", r: 20, hp: 30, v: 88, d: 6, coin: 3, name: "얼굴 기와 떼" }, imp: { as: "imp", r: 23, hp: 44, v: 84, d: 11, coin: 5, name: "외뿔도깨비 떼" }, archer: { as: "archer", r: 21, hp: 32, v: 58, d: 7, coin: 5, name: "흙병사 떼" }, lion: { as: "lion", r: 34, hp: 140, v: 62, d: 12, coin: 12, name: "돌사자" }, ...BIG, king: { ...BIG.king, hp: 9000, d: 20 } },
     weak: { imp: ["stab", "blunt"], archer: ["cut", "stab"], lion: ["blunt", "cut"], chief: ["blunt", "cut"], nest: ["cut", "stab"] }, fear: { guard: "bell", imp: "star", archer: "horse", lion: "pagoda", chief: "pagoda" },
@@ -47,7 +47,7 @@ export const TOWNS = {
     },
   },
   seogwipo: {
-    id: "seogwipo", name: "서귀포", obj: "서귀포를", city: "서귀포시", say: "폭포와 한라산의 고장", start: "398,97", goal: "390,96", days: 20, soft: 0.77, rise: 0.72, king: "현무암왕", chief: "돌하르방 장수", gate: "백록담", guard: "감귤 바구니를", nest: "용암 알집", shot: "spine", sheet: "kingsg",
+    id: "seogwipo", name: "서귀포", obj: "서귀포를", city: "서귀포시", say: "폭포와 한라산의 고장", start: "398,97", goal: "390,96", days: 20, soft: 0.77, rise: 0.62, king: "현무암왕", chief: "돌하르방 장수", gate: "백록담", guard: "감귤 바구니를", nest: "용암 알집", shot: "spine", sheet: "kingsg",
     pack: ["lump", "newt", "urchin", "harubang"],
     foes: { lump: { as: "fish", r: 19, hp: 21, v: 114, d: 6, coin: 3, name: "현무암 돌이 떼" }, newt: { as: "newt", r: 23, hp: 44, v: 80, d: 10, coin: 5, name: "불도롱뇽 떼" }, urchin: { as: "urchin", r: 22, hp: 34, v: 52, d: 7, coin: 5, name: "가시성게 떼" }, harubang: { as: "harubang", r: 34, hp: 165, v: 52, d: 13, coin: 12, name: "성난 돌하르방" }, ...BIG },
     weak: { newt: ["stab", "blunt"], urchin: ["cut", "stab"], harubang: ["blunt", "cut"], chief: ["blunt", "cut"], nest: ["cut", "stab"] }, fear: { lump: "wave", newt: "fall", urchin: "gul", harubang: "pillar", chief: "pillar" },
