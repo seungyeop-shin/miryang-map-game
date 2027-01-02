@@ -1,5 +1,5 @@
 // How the attacks of the monsters look in 길 따라 되찾기: what they throw, where it will land, their rush, and what is left. Sheets: tools/sprites/foe-shot.glsl; rules: route-rules.js (a shot and a mark say in `by` what they are)
-import { S, put, glow, shine } from "./sprites.js?v=28"; import { brush } from "./arts-look.js?v=28";
+import { S, put, glow, shine } from "./sprites.js?v=29"; import { brush } from "./arts-look.js?v=29";
 const { P, F, al, turn, light, shade, wake, ring, puff, crater, chips, flame, sd } = brush, T = Math.PI * 2, { sin, cos, min, max, floor, atan2 } = Math;
 export const FOEFX = { miryang: ["venom", "stone", "boulder", "ember"], gyeongju: ["arrow", "block", "spike", "boulder", "ember"], seogwipo: ["spine", "ember", "boulder"] }; // ember and boulder: also what the land itself throws
 const LOOK = { venom: { hue: "venom", h: 56, n: 15, tail: 74, w: 42 }, arrow: { hue: "dust", h: 31, n: 9, tail: 84, w: 16, long: true }, spine: { hue: "venom", h: 32, n: 14, tail: 60, w: 18, long: true }, stone: { hue: "wet", h: 52, n: 9, tail: 70, w: 38 }, boulder: { hue: "dust", h: 56, n: 9, tail: 60, w: 40 }, ember: { hue: "fire", h: 50, n: 9, tail: 78, w: 42 }, block: { hue: "dust", h: 56, n: 8, tail: 60, w: 40 } };
