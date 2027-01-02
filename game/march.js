@@ -1,11 +1,11 @@
 // 고장 되찾기, the screen: the map, blows, light and sound. The rules are in march-rules.js.
-import { newGame, step, pick, rage, beamAngle, guide, cost, far, held, sites, ready, buy, price, elOf, levelOf, SLOTS, SOUL, STAT, toward, TOP_LV, TURN, KIND, ART, ARMS, PLACE, GOOD, GOAL, HARD, W, H, HERO } from "./march-rules.js?v=29";
-import { setLand, setArm } from "./march-rules.js?v=29";
-import { LANDS, MOBS } from "./march-lands.js?v=29";
-import { HUES, armed, icon, drawThing } from "./march-look.js?v=29";
-import { EL, GROUND, ARM_EL, beats, fit as suits, kingOf, chance, stones, forge, openBox, TOP_PLUS, LUCK, PITY } from "./march-fate.js?v=29";
-import { S, load, put, film, loop, frozen, glow, ring as hoop, shine, arc, zap, face8 } from "./sprites.js?v=29";
-import { world, rim, sign, outline, HEX } from "./field-art.js?v=29";
+import { newGame, step, pick, rage, beamAngle, guide, cost, far, held, sites, ready, buy, price, elOf, levelOf, SLOTS, SOUL, STAT, toward, TOP_LV, TURN, KIND, ART, ARMS, PLACE, GOOD, GOAL, HARD, W, H, HERO } from "./march-rules.js?v=30";
+import { setLand, setArm } from "./march-rules.js?v=30";
+import { LANDS, MOBS } from "./march-lands.js?v=30";
+import { HUES, armed, icon, drawThing } from "./march-look.js?v=30";
+import { EL, GROUND, ARM_EL, beats, fit as suits, kingOf, chance, stones, forge, openBox, TOP_PLUS, LUCK, PITY } from "./march-fate.js?v=30";
+import { S, load, put, film, loop, frozen, glow, ring as hoop, shine, arc, zap, face8 } from "./sprites.js?v=30";
+import { world, rim, sign, outline, HEX } from "./field-art.js?v=30";
 const $ = (q) => document.querySelector(q), cv = $("#c"), x = cv.getContext("2d"), paper = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h }), img = (s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; }), T = Math.PI * 2, R = Math.random, calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private window */ } }, drop(k) { try { localStorage.removeItem(k); } catch { /* private window */ } } };
 const asked = new URLSearchParams(location.search).get("land"), L = setLand(LANDS[asked] ? asked : LANDS[store.get("kankan-last")] ? store.get("kankan-last") : "miryang"); store.set("kankan-last", L.id); document.title = `${L.name} 되찾기`;

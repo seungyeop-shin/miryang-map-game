@@ -1,5 +1,5 @@
 // 길 따라 되찾기: pick the next hex on the map, win a short fight in it, open its chest, and reach the king before the days run out. Rules only; no drawing.
-import { MOVES } from "./march-arms.js?v=29"; export { MOVES }; import { TOWNS } from "./towns.js?v=29"; export { TOWNS };
+import { MOVES } from "./march-arms.js?v=30"; export { MOVES }; import { TOWNS } from "./towns.js?v=30"; export { TOWNS };
 export const A = 430, B = 560, TOP = 5; // A, B: half the width and height of a battlefield. 단계: each one hits harder
 export let TOWN, START, GOAL, DAYS, ARTS, LESSONS, PLACES, FOE, WEAK, FEAR; // what belongs to the 고장 one is in
 export function visit(id) { TOWN = TOWNS[id] || TOWNS.miryang; ({ start: START, goal: GOAL, days: DAYS, arts: ARTS, lessons: LESSONS, places: PLACES, foes: FOE, weak: WEAK, fear: FEAR } = TOWN); return TOWN; } visit("miryang"); // WEAK: [what hurts it more, what hurts it less]; FEAR: the art each kind cannot stand
