@@ -1,5 +1,5 @@
 // The chest of a won hex and what one draws from it, and the sheet where an art is strengthened. Looks: chest.css
-import { S, load, put, film, glow, ring, shine, tint } from "./sprites.js?v=27";
+import { S, load, put, film, glow, ring, shine, tint } from "./sprites.js?v=28";
 export const BOXES = ["box-wood", "box-silver", "box-gold", "fx-dust", "fx-star", "fx-glow", "fx-ring"];
 const T = Math.PI * 2, INK = "#0a0710", V = 540, GRADE = ["흔함", "귀함", "보물"], LIGHT = ["#ffe0a8", "#7fc0ff", "#ffc83a"], RIM = ["#b08a54", "#5fa4ff", "#ffd267"], SHEEN = { wood: "#ffd9a0", silver: "#cfe4ff", gold: "#ffd84a" }, NAME = { wood: "box-wood", silver: "box-silver", gold: "box-gold" };
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches, cut = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, p) => a + (b - a) * p, ease = (p) => 1 - (1 - p) ** 3, wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
