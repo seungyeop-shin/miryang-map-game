@@ -1,7 +1,7 @@
 // 고장 되찾기: the swordsman walks freely over the real map of one region (march-lands.js); a hex he stands on and fights in becomes ours, but a crowd that leans on our ground long enough takes it back. Rules only, no drawing (tools/sim_march.mjs plays them too).
 // Everything that fights is placed on the screen; g.cam is where the screen's corner is on the map, and a taken hex moves it.
 // The fish turned to stone are from the tale of 만어사 in 밀양; the fight, the arts and their numbers are made up.
-import { LANDS, ARTS } from "./march-lands.js?v=26"; import { MOVES, SLOTS, SOUL, WEIGHT } from "./march-arms.js?v=26"; import { GROUND, ARM_EL, ART_EL, force, kingOf } from "./march-fate.js?v=26"; export { MOVES, SLOTS, SOUL };
+import { LANDS, ARTS } from "./march-lands.js?v=27"; import { MOVES, SLOTS, SOUL, WEIGHT } from "./march-arms.js?v=27"; import { GROUND, ARM_EL, ART_EL, force, kingOf } from "./march-fate.js?v=27"; export { MOVES, SLOTS, SOUL };
 export const W = 540, H = 960, TOP = 170, HERO = { x: 270, y: 600 }, MAX = 620;
 export const KIND = { // each 고장 has four of its own (LANDS[…].foes): the swarm, a quick one, one that hurts from afar, a hard one. do: what it can do besides biting
   fish: { r: 13, hp: 10, v: 62, bite: 0.21, pay: 1 }, guard: { r: 13, hp: 12, v: 52, bite: 0.23, pay: 1 }, lump: { r: 13, hp: 9, v: 70, bite: 0.19, pay: 1 },

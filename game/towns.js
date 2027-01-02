@@ -2,12 +2,12 @@
 // What is said of a real place was looked up (see march-lands.js); monsters, kings, arts and their numbers are made up.
 // pack: [the many, the one that charges, the one that shoots, the hard one]; `as` in a foe says which of these it behaves like.
 // power: berry = more health, stones = hits harder, paddy = health after every win, rail = three more days, pavilion = the weapon reaches wider
-const GIFTS = { berry: "최대 체력 +20, 체력 가득", stones: "공격력 +8%", paddy: "이길 때마다 체력 +8", rail: "길이 빨라져 2일 더", pavilion: "무기가 더 넓게 나감" };
+const GIFTS = { berry: "최대 체력 +20, 체력 가득", stones: "공격력 +8%", paddy: "이길 때마다 체력 +8", rail: "길이 빨라져 4일 더", pavilion: "무기가 더 넓게 나감" };
 const place = (id, power, art, name, tag, say, o) => ({ id, power, art, name, tag, say, gift: GIFTS[power], ...o });
 const BIG = { chief: { r: 50, hp: 1750, v: 80, d: 25, coin: 70 }, king: { r: 74, hp: 9700, v: 70, d: 18, coin: 0 }, nest: { r: 34, hp: 330, v: 0, d: 0, coin: 14 } };
 export const TOWNS = {
   miryang: {
-    id: "miryang", name: "밀양", obj: "밀양을", city: "밀양시", say: "강과 들, 돌강의 고장", start: "242,214", goal: "233,213", days: 20, soft: 0.93, rise: 0.3, king: "만어왕", chief: "돌가재 장수", gate: "영남루", guard: "볏가리를", nest: "알집", shot: "spit", sheet: "king",
+    id: "miryang", name: "밀양", obj: "밀양을", city: "밀양시", say: "강과 들, 돌강의 고장", start: "242,214", goal: "233,213", days: 40, soft: 1, rise: 0.14, king: "만어왕", chief: "돌가재 장수", gate: "영남루", guard: "볏가리를", nest: "알집", shot: "spit", sheet: "king",
     pack: ["fish", "boar", "toad", "crab"],
     foes: { fish: { as: "fish", r: 19, hp: 24, v: 104, d: 6, coin: 3, name: "돌물고기 떼" }, boar: { as: "boar", r: 23, hp: 46, v: 80, d: 11, coin: 5, name: "멧돼지 떼" }, toad: { as: "toad", r: 22, hp: 30, v: 60, d: 8, coin: 5, name: "독두꺼비 떼" }, crab: { as: "crab", r: 34, hp: 150, v: 58, d: 13, coin: 12, name: "돌가재" }, ...BIG },
     weak: { toad: ["cut", "blunt"], boar: ["stab", "cut"], crab: ["blunt", "stab"], chief: ["blunt", "stab"], nest: ["cut", "stab"] }, fear: { fish: "bolt", boar: "rain", toad: "ice", crab: "bell", chief: "bell" },
@@ -21,15 +21,15 @@ export const TOWNS = {
       "240,219": place("berry", "berry", "heal", "삼랑진 딸기", "특산물", "1943년, 우리나라에서 딸기 농사를 처음 시작한 곳으로 알려져 있다.", { task: "guard", foe: 0, land: "farm" }),
       "236,219": place("stones", "stones", "bell", "만어산 돌강", "천연기념물", "빙하기에 비탈을 흘러내린 바위 무리. 두드리면 종소리가 난다.", { task: "hunt", foe: 3 }),
       "240,212": place("paddy", "paddy", "wind", "하남들", "생산성", "낙동강과 밀양강이 실어 온 흙이 쌓여 생긴 넓은 들이다.", { task: "guard", foe: 1, land: "farm" }),
-      "234,215": place("rail", "rail", "step", "밀양역", "교통", "1905년 경부선이 열리면서 기차가 다니기 시작했고, 밀양은 더욱 번성했다.", { task: "hold", foe: 2, gift: "기차로 시간을 아껴 2일 더" }),
+      "234,215": place("rail", "rail", "step", "밀양역", "교통", "1905년 경부선이 열리면서 기차가 다니기 시작했고, 밀양은 더욱 번성했다.", { task: "hold", foe: 2, gift: "기차로 시간을 아껴 4일 더" }),
       "232,215": place("pavilion", "pavilion", "moon", "월연대", "명승", "1520년 무렵 이태가 벼슬을 버리고 내려와 지은 정자.", { task: "nest", foe: 2 }),
       "233,213": { id: "yeongnam", name: "영남루", tag: "국보", say: "밀양강 절벽 위에 선 누각. 2023년에 국보가 되었다.", gift: "밀양을 되찾습니다" },
     },
   },
   gyeongju: {
-    id: "gyeongju", name: "경주", obj: "경주를", city: "경주시", say: "별과 천마, 신라의 고장", start: "215,237", goal: "207,238", days: 20, soft: 1, rise: 0.26, king: "돌도깨비왕", chief: "돌사자 장수", gate: "첨성대", guard: "제사상을", nest: "도깨비 알집", shot: "arrow", sheet: "kinggy",
+    id: "gyeongju", name: "경주", obj: "경주를", city: "경주시", say: "별과 천마, 신라의 고장", start: "215,237", goal: "207,238", days: 40, soft: 0.93, rise: 0.12, king: "돌도깨비왕", chief: "돌사자 장수", gate: "첨성대", guard: "제사상을", nest: "도깨비 알집", shot: "arrow", sheet: "kinggy",
     pack: ["guard", "imp", "archer", "lion"],
-    foes: { guard: { as: "fish", r: 20, hp: 30, v: 88, d: 6, coin: 3, name: "얼굴 기와 떼" }, imp: { as: "imp", r: 23, hp: 44, v: 84, d: 11, coin: 5, name: "외뿔도깨비 떼" }, archer: { as: "archer", r: 21, hp: 32, v: 58, d: 7, coin: 5, name: "흙병사 떼" }, lion: { as: "lion", r: 34, hp: 140, v: 62, d: 12, coin: 12, name: "돌사자" }, ...BIG, king: { ...BIG.king, hp: 11900, d: 21 } },
+    foes: { guard: { as: "fish", r: 20, hp: 30, v: 88, d: 6, coin: 3, name: "얼굴 기와 떼" }, imp: { as: "imp", r: 23, hp: 44, v: 84, d: 11, coin: 5, name: "외뿔도깨비 떼" }, archer: { as: "archer", r: 21, hp: 32, v: 58, d: 7, coin: 5, name: "흙병사 떼" }, lion: { as: "lion", r: 34, hp: 140, v: 62, d: 12, coin: 12, name: "돌사자" }, ...BIG, king: { ...BIG.king, hp: 11000, d: 17 } },
     weak: { imp: ["stab", "blunt"], archer: ["cut", "stab"], lion: ["blunt", "cut"], chief: ["blunt", "cut"], nest: ["cut", "stab"] }, fear: { guard: "bell", imp: "star", archer: "horse", lion: "pagoda", chief: "pagoda" },
     arts: {
       star: { name: "첨성 유성", say: "별똥별이 떨어집니다. 울린 적에게 두 배", cd: 4, home: "별 보던 언덕" }, jade: { name: "곡옥 고리", say: "곡옥이 둘레를 돌며 벱니다", cd: 6, home: "이름 없는 옛 무덤" }, bolt: { name: "마른벼락", say: "적에서 적으로 벼락이 옮겨 갑니다", cd: 3, home: "벼락 맞은 고목" }, bell: { name: "신라 종 울림", say: "둘레의 적을 울려 멈추게 합니다", cd: 5, home: "종 치던 절터" },
@@ -47,7 +47,7 @@ export const TOWNS = {
     },
   },
   seogwipo: {
-    id: "seogwipo", name: "서귀포", obj: "서귀포를", city: "서귀포시", say: "폭포와 한라산의 고장", start: "398,97", goal: "390,96", days: 20, soft: 0.77, rise: 0.28, king: "현무암왕", chief: "돌하르방 장수", gate: "백록담", guard: "감귤 바구니를", nest: "용암 알집", shot: "spine", sheet: "kingsg",
+    id: "seogwipo", name: "서귀포", obj: "서귀포를", city: "서귀포시", say: "폭포와 한라산의 고장", start: "398,97", goal: "390,96", days: 40, soft: 0.9, rise: 0.14, king: "현무암왕", chief: "돌하르방 장수", gate: "백록담", guard: "감귤 바구니를", nest: "용암 알집", shot: "spine", sheet: "kingsg",
     pack: ["lump", "newt", "urchin", "harubang"],
     foes: { lump: { as: "fish", r: 19, hp: 21, v: 114, d: 6, coin: 3, name: "현무암 돌이 떼" }, newt: { as: "newt", r: 23, hp: 44, v: 80, d: 10, coin: 5, name: "불도롱뇽 떼" }, urchin: { as: "urchin", r: 22, hp: 34, v: 52, d: 7, coin: 5, name: "가시성게 떼" }, harubang: { as: "harubang", r: 34, hp: 165, v: 52, d: 13, coin: 12, name: "성난 돌하르방" }, ...BIG },
     weak: { newt: ["stab", "blunt"], urchin: ["cut", "stab"], harubang: ["blunt", "cut"], chief: ["blunt", "cut"], nest: ["cut", "stab"] }, fear: { lump: "wave", newt: "fall", urchin: "gul", harubang: "pillar", chief: "pillar" },
